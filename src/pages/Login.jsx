@@ -184,7 +184,7 @@ const Login = ({ onLogin }) => {
           <path d="M21 12a9 9 0 0 1-9-9" />
           <circle cx="12" cy="12" r="3" />
         </svg>
-        <span>{language === 'en' ? 'TL' : 'EN'}</span>
+        <span>{language === 'en' ? 'Fil' : 'Eng'}</span>
       </button>
 
       {/* Centered login card wrapper */}

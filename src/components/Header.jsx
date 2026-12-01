@@ -16,8 +16,8 @@ const Header = ({ onMenu, menuExpanded }) => {
       >
         <span /><span /><span />
       </button>
-      <Link to="/dashboard" className="brand" aria-label="KAPLAG dashboard">
-        <img src={`${import.meta.env.BASE_URL}img/Logo.png`} alt="" className="brand-logo" />
+      <Link to="/dashboard" className="brand" aria-label="UP Mindanao student portal dashboard">
+        <img src={`${import.meta.env.BASE_URL}img/Logo.png`} alt="University of the Philippines Mindanao seal" className="brand-logo" />
         <span className="brand-text">
           <strong>{translate('KAPLAG')}</strong>
           <small>{translate('UP Mindanao · Student Portal')}</small>
@@ -62,7 +62,7 @@ const Header = ({ onMenu, menuExpanded }) => {
             <path d="M21 12a9 9 0 0 1-9-9" />
             <circle cx="12" cy="12" r="3" />
           </svg>
-          <span>{language === 'en' ? 'TL' : 'EN'}</span>
+          <span>{language === 'en' ? 'Fil' : 'Eng'}</span>
         </button>
       </div>
     </header>
