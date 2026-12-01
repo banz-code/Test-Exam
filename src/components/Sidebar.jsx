@@ -14,8 +14,7 @@ const mainLinks = [
 
 const moreLinks = [
   ['Evaluations', '/evaluations'],
-  ['Campus Facility & Safety', '/campus-facility'],
-  ['College Facility & Safety', '/college-facility'],
+  ['School Facilities', '/school-facility'],
   ['Student Housing', '/student-housing'],
   ['UP Privacy Notice', '/privacy'],
 ];
@@ -27,7 +26,6 @@ const Sidebar = ({ open, onClose, onLogout }) => {
     <>
       {open && <button type="button" className="sidebar-backdrop" onClick={onClose} aria-label={translate('Close navigation')} />}
       <aside id="primary-navigation" className={`portal-sidebar ${open ? 'open' : ''}`} aria-label="Main navigation">
-        <button type="button" className="sidebar-close" onClick={onClose} aria-label={translate('Close navigation')}>×</button>
         <nav>
           {mainLinks.map(([label, to]) => (
             <NavLink key={to} to={to} onClick={onClose} className={({ isActive }) => isActive ? 'active' : ''}>{translate(label)}</NavLink>

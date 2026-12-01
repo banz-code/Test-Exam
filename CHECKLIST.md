@@ -1,5 +1,42 @@
 # KAPLAG Project — Session Checklist
 
+## ✅ Responsive Layout + Campus and College Safety Evaluations (2026-12-01)
+
+- [x] Kept the side navigation fixed and made its links scrollable on short screens.
+- [x] Updated the site title logo and browser favicon to use the UP Mindanao seal.
+- [x] Improved responsive layouts so page content adapts to narrow viewports without page-level horizontal overflow; wide tables continue to scroll within their own containers.
+- [x] Added a facility survey using the same nine facility records as the School Facilities directory, without safety questions.
+- [x] Removed the separate Campus Facilities page and replaced the College Facilities placeholder with a map-led School Facilities directory.
+- [x] Kept safety contacts off the facilities directory and maintained separate campus and college safety evaluations.
+- [x] Added an EBL Dormitory housing guide with the published bed-space rate, admission and re-admission notes, verification reminders, and links to official UP Mindanao channels.
+- [x] Added separate Campus Safety and College Safety evaluations, each with 10 required, 5-point Likert questions and two optional open-ended questions.
+- [x] Kept teacher, service, and campus facility evaluations at exactly 10 required Likert questions and two optional open-ended questions each.
+- [x] Grouped each questionnaire into relevant categories and used native radio buttons so all response choices are visible and easy to select.
+- [x] Saved submissions in `sessionStorage` and displayed submitted responses in My Evaluations. Responses are temporary to the browser session and are not sent to the university.
+- [x] Kept earlier questionnaire submissions visible in history while users update to the expanded format.
+- [x] Verified each evaluation has 10 questions, 50 radio choices, two open-ended fields, required-rating validation, and no horizontal overflow at a 320px viewport.
+- [x] Shared the facility records between the survey and campus guide to keep the listings consistent.
+
+### Files Updated
+
+| File | Changes |
+|------|---------|
+| `src/data/campusFacilities.js` | Shared facility records and directory metadata, including verified EBL Dormitory details. |
+| `src/pages/SchoolFacilities.jsx` | Replaced the separate campus/college pages with a map-led School Facilities directory. |
+| `src/pages/Evaluations.jsx` | Added the facility survey and separate campus/college safety evaluations with session-only submissions and response history. |
+| `src/pages/StudentHousing.jsx` | Added EBL Dormitory information with official source links and notes to confirm changeable details. |
+| `src/App.jsx`, `src/components/Sidebar.jsx` | Added the School Facilities route and nav item; old facility routes redirect to it. |
+| `src/context/TranslationContext.jsx` | Added Taglish survey and School Facilities translations. |
+| `src/styles/theme.css` | Added survey presentation and responsive layout updates. |
+| `src/components/Header.jsx`, `index.html` | Updated site branding to the UP Mindanao seal. |
+| `src/components/Sidebar.jsx` | Removed the scroll constraint that prevented access to lower navigation links. |
+
+### Validation
+
+- [x] `npm run build` — passed.
+- [x] `npm run lint` — passed with existing warnings.
+- [x] Tested the five evaluations in the browser; each safety form has 10 questions, 50 radio choices, two optional text fields, required-rating validation, session history, and no horizontal overflow at 320px.
+
 **Date:** 2026-11-26  
 **Session Focus:** Translation System Improvements + Announcements Page, with a Registration Form 5 preview popup update
 
@@ -52,7 +89,7 @@
 - [x] **Privacy** — Lowercase "data" for natural flow
 
 ### Technical Improvements
-- [x] **Language toggle button** in header (🇵🇭 TL / 🇺🇸 EN) with flag icons, hover states, ARIA labels
+- [x] **Language toggle button** in header (globe icon with “Fil” / “Eng” labels), hover states, ARIA labels
 - [x] **Full-page translation** via DOM TreeWalker (`autoTranslate` in `pageTranslator.js`)
 - [x] **Language preference persists** in localStorage across sessions
 - [x] **Accessibility maintained** — proper ARIA attributes on all interactive elements

@@ -3,7 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'r
 import Login from './pages/Login';
 import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
-import ComingSoon from './pages/ComingSoon';
+import StudentHousing from './pages/StudentHousing';
 import Prospectus from './pages/Prospectus';
 import Privacy from './pages/Privacy';
 import Grades from './pages/Grades';
@@ -14,7 +14,7 @@ import Announcements from './pages/Announcements';
 import StudentInformation from './pages/StudentInformation';
 import Evaluations from './pages/Evaluations';
 
-const CampusFacilities = lazy(() => import('./pages/CampusFacilities'));
+const SchoolFacilities = lazy(() => import('./pages/SchoolFacilities'));
 
 const routerBasename = import.meta.env.BASE_URL === '/'
   ? undefined
@@ -65,15 +65,16 @@ function App() {
           <Route path="student-information" element={<StudentInformation />} />
           <Route path="evaluations" element={<Evaluations />} />
           <Route
-            path="campus-facility"
+            path="school-facility"
             element={
-              <Suspense fallback={<p role="status">Loading campus map...</p>}>
-                <CampusFacilities />
+              <Suspense fallback={<p role="status">Loading school facilities map...</p>}>
+                <SchoolFacilities />
               </Suspense>
             }
           />
-          <Route path="college-facility" element={<ComingSoon title="College Facility & Safety" />} />
-          <Route path="student-housing" element={<ComingSoon title="Student Housing" />} />
+          <Route path="campus-facility" element={<Navigate to="/school-facility" replace />} />
+          <Route path="college-facility" element={<Navigate to="/school-facility" replace />} />
+          <Route path="student-housing" element={<StudentHousing />} />
           <Route path="privacy" element={<Privacy />} />
         </Route>
 

@@ -1,8 +1,49 @@
 import { useState, useCallback } from 'react';
 import { useTranslation } from '../context/TranslationContext.jsx';
+import { facilities as campusFacilities } from '../data/campusFacilities.js';
 
-// Teacher/Subject evaluation criteria
-const TEACHER_CRITERIA = [
+const TEACHER_CATEGORIES = [
+  {
+    key: 'instruction',
+    label: 'Instruction & Delivery',
+    criteria: [
+      { key: 'subjectKnowledge', label: 'The instructor demonstrates strong knowledge of the subject matter.', short: 'Subject knowledge' },
+      { key: 'clearExplanations', label: 'Course concepts are explained clearly and in an organized manner.', short: 'Clear explanations' },
+      { key: 'teachingMethods', label: 'Teaching methods and examples support my understanding.', short: 'Teaching methods' },
+    ],
+  },
+  {
+    key: 'classroom',
+    label: 'Classroom Environment & Management',
+    criteria: [
+      { key: 'inclusiveEnvironment', label: 'The instructor creates an inclusive and respectful classroom environment.', short: 'Inclusive environment' },
+      { key: 'classTime', label: 'Class time is managed effectively and encourages participation.', short: 'Class management' },
+    ],
+  },
+  {
+    key: 'assessment',
+    label: 'Assessment & Feedback',
+    criteria: [
+      { key: 'assessmentAlignment', label: 'Assessments align with the course learning objectives and content.', short: 'Assessment alignment' },
+      { key: 'gradingFairness', label: 'Grading criteria are clear and applied fairly.', short: 'Fair grading' },
+      { key: 'feedback', label: 'Feedback is constructive and returned in a timely manner.', short: 'Feedback' },
+    ],
+  },
+  {
+    key: 'communication',
+    label: 'Communication & Professionalism',
+    criteria: [
+      { key: 'courseCommunication', label: 'The instructor communicates course expectations and updates clearly.', short: 'Communication' },
+      { key: 'respectfulProfessionalism', label: 'The instructor treats students respectfully and is approachable for academic questions.', short: 'Professionalism' },
+    ],
+  },
+];
+
+const TEACHER_CRITERIA = TEACHER_CATEGORIES.flatMap(category =>
+  category.criteria.map(criterion => ({ ...criterion, category: category.label }))
+);
+
+const LEGACY_TEACHER_CRITERIA = [
   { key: 'knowledge', label: 'Subject Knowledge & Expertise', short: 'Knowledge' },
   { key: 'teaching', label: 'Teaching Effectiveness & Clarity', short: 'Teaching' },
   { key: 'engagement', label: 'Student Engagement & Interaction', short: 'Engagement' },
@@ -11,15 +52,240 @@ const TEACHER_CRITERIA = [
   { key: 'organization', label: 'Course Organization & Structure', short: 'Organization' },
 ];
 
-// Service evaluation criteria
-const SERVICE_CRITERIA = [
-  { key: 'responsiveness', label: 'Responsiveness & Timeliness', short: 'Responsiveness' },
-  { key: 'courtesy', label: 'Courtesy & Professionalism', short: 'Courtesy' },
-  { key: 'knowledge', label: 'Knowledge & Accuracy of Info', short: 'Knowledge' },
-  { key: 'process', label: 'Process Efficiency & Clarity', short: 'Process' },
-  { key: 'accessibility', label: 'Accessibility (Hours, Location, Online)', short: 'Accessibility' },
-  { key: 'resolution', label: 'Issue Resolution & Follow-through', short: 'Resolution' },
+const LEGACY_SERVICE_CRITERIA = [
+  { key: 'responsiveness', short: 'Responsiveness' },
+  { key: 'courtesy', short: 'Courtesy' },
+  { key: 'knowledge', short: 'Knowledge' },
+  { key: 'process', short: 'Process' },
+  { key: 'accessibility', short: 'Accessibility' },
+  { key: 'resolution', short: 'Resolution' },
 ];
+
+const SERVICE_CATEGORIES = [
+  {
+    key: 'service-access',
+    label: 'Access & Availability',
+    criteria: [
+      { key: 'serviceAvailability', label: 'This service is available at times and through channels that work for me.', short: 'Availability' },
+      { key: 'serviceAccess', label: 'It is easy to access this service in person or online.', short: 'Access' },
+      { key: 'serviceInstructions', label: 'The steps for requesting or receiving this service are clearly explained.', short: 'Clear steps' },
+    ],
+  },
+  {
+    key: 'service-staff',
+    label: 'Staff & Communication',
+    criteria: [
+      { key: 'staffCourtesy', label: 'Staff treat me with courtesy and respect.', short: 'Courtesy' },
+      { key: 'staffCommunication', label: 'Staff listen carefully and communicate clearly.', short: 'Communication' },
+    ],
+  },
+  {
+    key: 'service-process',
+    label: 'Process & Efficiency',
+    criteria: [
+      { key: 'serviceTimeliness', label: 'Requests are handled within a reasonable amount of time.', short: 'Timeliness' },
+      { key: 'serviceEfficiency', label: 'The steps and forms involved are straightforward and efficiently organized.', short: 'Efficiency' },
+      { key: 'serviceUpdates', label: 'I receive clear updates about the status of my request.', short: 'Updates' },
+    ],
+  },
+  {
+    key: 'service-information',
+    label: 'Information & Resolution',
+    criteria: [
+      { key: 'serviceInformation', label: 'The information provided is accurate and helpful.', short: 'Information' },
+      { key: 'serviceResolution', label: 'My questions or concerns are addressed effectively.', short: 'Resolution' },
+    ],
+  },
+];
+
+const SERVICE_CRITERIA = SERVICE_CATEGORIES.flatMap(category =>
+  category.criteria.map(criterion => ({ ...criterion, category: category.label }))
+);
+
+const LEGACY_FACILITY_SURVEY_CRITERIA = [
+  { key: 'condition', label: 'Facility Condition & Maintenance' },
+  { key: 'cleanliness', label: 'Cleanliness' },
+  { key: 'accessibility', label: 'Accessibility' },
+  { key: 'safety', label: 'Safety & Security' },
+  { key: 'amenities', label: 'Equipment & Amenities' },
+];
+
+const PREVIOUS_FACILITY_SURVEY_CRITERIA = [
+  { key: 'condition', short: 'Condition' },
+  { key: 'cleanliness', short: 'Cleanliness' },
+  { key: 'maintenanceResponse', short: 'Maintenance' },
+  { key: 'accessibility', short: 'Accessibility' },
+  { key: 'safety', short: 'Safety' },
+  { key: 'wayfinding', short: 'Signage' },
+  { key: 'amenities', short: 'Availability' },
+  { key: 'equipmentCondition', short: 'Equipment' },
+  { key: 'lighting', short: 'Lighting' },
+  { key: 'ventilation', short: 'Comfort' },
+];
+
+const FACILITY_CATEGORIES = [
+  {
+    key: 'facility-condition',
+    label: 'Condition & Cleanliness',
+    criteria: [
+      { key: 'condition', label: 'The facility structures and surfaces are in good repair.', short: 'Condition' },
+      { key: 'cleanliness', label: 'The facility is clean and hygienic.', short: 'Cleanliness' },
+      { key: 'maintenanceResponse', label: 'Maintenance concerns appear to be addressed promptly.', short: 'Maintenance' },
+    ],
+  },
+  {
+    key: 'facility-access',
+    label: 'Accessibility & Layout',
+    criteria: [
+      { key: 'accessibility', label: 'The facility is easy to access and navigate for people with different mobility needs.', short: 'Accessibility' },
+      { key: 'wayfinding', label: 'Signs make it easy to find and use areas in this facility.', short: 'Signage' },
+      { key: 'facilityLayout', label: 'The layout makes it easy to move between areas of this facility.', short: 'Facility layout' },
+    ],
+  },
+  {
+    key: 'facility-amenities',
+    label: 'Equipment & Amenities',
+    criteria: [
+      { key: 'amenities', label: 'The equipment and amenities I need are available.', short: 'Availability' },
+      { key: 'equipmentCondition', label: 'The equipment and amenities are in good working condition.', short: 'Equipment' },
+    ],
+  },
+  {
+    key: 'facility-environment',
+    label: 'Campus Environment',
+    criteria: [
+      { key: 'lighting', label: 'Lighting is adequate for the activities this facility is used for.', short: 'Lighting' },
+      { key: 'ventilation', label: 'The facility has comfortable ventilation and temperature.', short: 'Comfort' },
+    ],
+  },
+];
+
+const FACILITY_SURVEY_CRITERIA = FACILITY_CATEGORIES.flatMap(category =>
+  category.criteria.map(criterion => ({ ...criterion, category: category.label }))
+);
+
+const CAMPUS_SAFETY_CATEGORIES = [
+  {
+    key: 'campus-safety-movement',
+    label: 'Campus Grounds & Movement',
+    criteria: [
+      { key: 'campusLighting', label: 'Campus walkways and outdoor areas are adequately lit when I use them.', short: 'Lighting' },
+      { key: 'clearWalkways', label: 'Walkways and shared outdoor areas are clear and easy to move through.', short: 'Walkways' },
+      { key: 'campusMovement', label: 'I feel safe traveling between campus locations during the times I am on campus.', short: 'Moving around campus' },
+    ],
+  },
+  {
+    key: 'campus-safety-access',
+    label: 'Campus Access & Security',
+    criteria: [
+      { key: 'campusEntrances', label: 'Campus entrances and exits feel appropriately monitored.', short: 'Entrances and exits' },
+      { key: 'securityPresence', label: 'Security personnel are visible and approachable when I need assistance.', short: 'Security assistance' },
+      { key: 'campusAccess', label: 'Campus access procedures help me feel secure while entering and leaving.', short: 'Access procedures' },
+    ],
+  },
+  {
+    key: 'campus-safety-emergency',
+    label: 'Emergency Preparedness',
+    criteria: [
+      { key: 'campusExits', label: 'Emergency exits and evacuation routes are clearly marked in campus spaces.', short: 'Emergency routes' },
+      { key: 'campusGuidance', label: 'I know where to find campus emergency guidance or contacts.', short: 'Emergency guidance' },
+    ],
+  },
+  {
+    key: 'campus-safety-reporting',
+    label: 'Reporting & Response',
+    criteria: [
+      { key: 'campusReporting', label: 'I know how to report a safety concern on campus.', short: 'Reporting concerns' },
+      { key: 'campusFollowup', label: 'I feel my campus safety concerns would be taken seriously and addressed.', short: 'Concern follow-up' },
+    ],
+  },
+];
+
+const COLLEGE_SAFETY_CATEGORIES = [
+  {
+    key: 'college-safety-spaces',
+    label: 'College Buildings & Movement',
+    criteria: [
+      { key: 'collegeLighting', label: 'College classrooms and common areas are adequately lit when in use.', short: 'Lighting' },
+      { key: 'collegeWalkways', label: 'Hallways, stairs, and shared spaces in my college are clear and maintained.', short: 'Shared spaces' },
+      { key: 'collegeMovement', label: 'I feel safe while using college buildings and shared spaces.', short: 'College spaces' },
+    ],
+  },
+  {
+    key: 'college-safety-access',
+    label: 'Access & Supervision',
+    criteria: [
+      { key: 'collegeEntrances', label: 'Entrances to college buildings feel appropriately controlled.', short: 'Building access' },
+      { key: 'collegeStaff', label: 'College staff are visible and approachable when safety assistance is needed.', short: 'College support' },
+      { key: 'collegeVisitors', label: 'Visitors and after-hours access to college spaces are managed safely.', short: 'Visitor access' },
+    ],
+  },
+  {
+    key: 'college-safety-emergency',
+    label: 'Emergency Preparedness',
+    criteria: [
+      { key: 'collegeExits', label: 'Emergency exits and evacuation routes in college spaces are clearly marked.', short: 'Emergency routes' },
+      { key: 'collegeInstructions', label: 'Safety instructions for classes and college activities are clearly communicated.', short: 'Safety instructions' },
+    ],
+  },
+  {
+    key: 'college-safety-reporting',
+    label: 'Reporting & Support',
+    criteria: [
+      { key: 'collegeReporting', label: 'I know how to report a safety concern involving my college.', short: 'Reporting concerns' },
+      { key: 'collegeContact', label: 'I know whom to contact in my college if I need safety support.', short: 'Finding support' },
+    ],
+  },
+];
+
+const SAFETY_EVALUATIONS = [
+  {
+    id: 'campusSafety',
+    tabLabel: 'Campus Safety Evaluation',
+    title: 'Campus Safety Evaluation',
+    description: 'Share feedback about safety across campus by answering 10 Likert-scale statements and two optional open-ended questions.',
+    strengthsQuestion: 'What safety features or practices on campus help you feel secure?',
+    improvementQuestion: 'What is one change that could improve safety across campus?',
+    categories: CAMPUS_SAFETY_CATEGORIES,
+  },
+  {
+    id: 'collegeSafety',
+    tabLabel: 'College Safety Evaluation',
+    title: 'College Safety Evaluation',
+    description: 'Share feedback about safety in your college by answering 10 Likert-scale statements and two optional open-ended questions.',
+    strengthsQuestion: 'What safety features or practices in your college help you feel secure?',
+    improvementQuestion: 'What is one change that could improve safety in your college?',
+    categories: COLLEGE_SAFETY_CATEGORIES,
+  },
+];
+
+const SAFETY_CRITERIA = Object.fromEntries(SAFETY_EVALUATIONS.map(({ id, categories }) => [
+  id,
+  categories.flatMap(category => category.criteria),
+]));
+
+const loadSafetyEvaluations = () => {
+  const saved = sessionStorage.getItem('kaplag-safety-evaluations');
+  return saved ? JSON.parse(saved) : {};
+};
+
+const createSafetyDrafts = () => {
+  const saved = loadSafetyEvaluations();
+  return Object.fromEntries(SAFETY_EVALUATIONS.map(({ id }) => {
+    const response = saved[id] || {};
+    return [id, {
+      ratings: response.ratings ?? {},
+      strengths: response.strengths ?? '',
+      improvement: response.improvement ?? '',
+    }];
+  }));
+};
+
+const withoutFacilitySafetyRating = (ratings = {}) => {
+  const facilityRatings = { ...ratings };
+  delete facilityRatings.safety;
+  return facilityRatings;
+};
 
 // Sample teachers (in real app, would come from enrollment data)
 const SAMPLE_TEACHERS = [
@@ -55,11 +321,104 @@ const SAMPLE_SERVICES = [
 // Grievance form URL
 const GRIEVANCE_FORM_URL = 'https://forms.gle/RgnvVgaF2TzCRggk6';
 
-const STAR_LABELS = ['Very Poor', 'Poor', 'Fair', 'Good', 'Excellent'];
+const LIKERT_LABELS = ['Strongly Disagree', 'Disagree', 'Neither Agree nor Disagree', 'Agree', 'Strongly Agree'];
+
+const LikertScale = ({ name, labelId, value, onChange, translate }) => (
+  <div className="likert-options" role="radiogroup" aria-labelledby={labelId}>
+    {LIKERT_LABELS.map((label, index) => {
+      const score = index + 1;
+      const translatedLabel = translate(label);
+      return (
+        <label key={label} className={`likert-option ${value === score ? 'selected' : ''}`} title={`${score} - ${translatedLabel}`}>
+          <input
+            type="radio"
+            name={name}
+            value={score}
+            checked={value === score}
+            onChange={() => onChange(score)}
+            aria-label={`${score} - ${translatedLabel}`}
+            required
+          />
+          <span className="likert-option-number">{score}</span>
+          <span className="likert-option-text">{translatedLabel}</span>
+        </label>
+      );
+    })}
+  </div>
+);
+
+const SafetyEvaluationForm = ({
+  evaluation,
+  response,
+  submittedAt,
+  onRatingChange,
+  onTextChange,
+  onSubmit,
+  translate,
+}) => (
+  <section className="portal-card card-full facility-survey safety-survey" aria-labelledby={`${evaluation.id}-title`}>
+    <h2 id={`${evaluation.id}-title`}>{translate(evaluation.title)}</h2>
+    <p className="evaluation-intro">{translate(evaluation.description)}</p>
+    <p className="facility-survey-note">
+      {translate('Your response is saved only in this browser session and is not sent to the university.')}
+    </p>
+    <form className="facility-survey-form" onSubmit={onSubmit}>
+      <p className="likert-instructions">{translate('Scale: 1 Strongly Disagree, 2 Disagree, 3 Neither Agree nor Disagree, 4 Agree, 5 Strongly Agree. Choose one answer per statement.')}</p>
+      <div className="teacher-questionnaire">
+        {evaluation.categories.map((category) => (
+          <fieldset key={category.key} className="likert-category">
+            <legend>{translate(category.label)}</legend>
+            {category.criteria.map((criterion) => {
+              const questionId = `${evaluation.id}-${criterion.key}`;
+              return (
+                <fieldset key={criterion.key} className="likert-question">
+                  <legend id={questionId}>{translate(criterion.label)}</legend>
+                  <LikertScale
+                    name={questionId}
+                    labelId={questionId}
+                    value={response.ratings[criterion.key] ?? null}
+                    onChange={(value) => onRatingChange(evaluation.id, criterion.key, value)}
+                    translate={translate}
+                  />
+                </fieldset>
+              );
+            })}
+          </fieldset>
+        ))}
+      </div>
+
+      <h3 className="open-ended-heading">{translate('Open-Ended Questions')}</h3>
+      <p className="likert-instructions">{translate('Both open-ended questions are optional.')}</p>
+      <label className="facility-survey-comments">
+        {translate(evaluation.strengthsQuestion)}
+        <textarea
+          value={response.strengths}
+          onChange={(event) => onTextChange(evaluation.id, 'strengths', event.target.value)}
+          rows={3}
+        />
+      </label>
+      <label className="facility-survey-comments">
+        {translate(evaluation.improvementQuestion)}
+        <textarea
+          value={response.improvement}
+          onChange={(event) => onTextChange(evaluation.id, 'improvement', event.target.value)}
+          rows={3}
+        />
+      </label>
+      <button
+        type="submit"
+        className="eval-action-btn"
+        disabled={!SAFETY_CRITERIA[evaluation.id].every(({ key }) => response.ratings[key] != null)}
+      >
+        {translate(submittedAt ? 'Update safety evaluation' : 'Submit safety evaluation')}
+      </button>
+    </form>
+  </section>
+);
 
 const Evaluations = () => {
   const { translate } = useTranslation();
-  const [activeTab, setActiveTab] = useState('teacher'); // 'teacher', 'service', 'history'
+  const [activeTab, setActiveTab] = useState('teacher');
   const [teacherRatings, setTeacherRatings] = useState(() => {
     const saved = sessionStorage.getItem('kaplag-teacher-evaluations');
     return saved ? JSON.parse(saved) : {};
@@ -68,6 +427,30 @@ const Evaluations = () => {
     const saved = sessionStorage.getItem('kaplag-service-evaluations');
     return saved ? JSON.parse(saved) : {};
   });
+  const [facilityRatings, setFacilityRatings] = useState(() => {
+    const saved = sessionStorage.getItem('kaplag-facility-surveys');
+    return saved ? JSON.parse(saved) : {};
+  });
+  const [selectedFacilityId, setSelectedFacilityId] = useState(campusFacilities[0]?.id ?? '');
+  const [facilityDraft, setFacilityDraft] = useState(() => {
+    const saved = sessionStorage.getItem('kaplag-facility-surveys');
+    const ratings = saved ? JSON.parse(saved) : {};
+    return withoutFacilitySafetyRating(ratings[campusFacilities[0]?.id]?.ratings);
+  });
+  const [facilityComments, setFacilityComments] = useState(() => {
+    const saved = sessionStorage.getItem('kaplag-facility-surveys');
+    const ratings = saved ? JSON.parse(saved) : {};
+    const response = ratings[campusFacilities[0]?.id];
+    return response?.questionnaireVersion >= 2 ? response.comments ?? '' : '';
+  });
+  const [facilityStrengths, setFacilityStrengths] = useState(() => {
+    const saved = sessionStorage.getItem('kaplag-facility-surveys');
+    const ratings = saved ? JSON.parse(saved) : {};
+    const response = ratings[campusFacilities[0]?.id];
+    return response?.questionnaireVersion >= 2 ? response.strengths ?? '' : '';
+  });
+  const [safetyEvaluations, setSafetyEvaluations] = useState(loadSafetyEvaluations);
+  const [safetyDrafts, setSafetyDrafts] = useState(createSafetyDrafts);
   // Track which services the student has actually used
   const [servicesUsed, setServicesUsed] = useState(() => {
     const saved = sessionStorage.getItem('kaplag-services-used');
@@ -118,6 +501,29 @@ const Evaluations = () => {
         ...prev[serviceId],
         [criterionKey]: value,
         updatedAt: new Date().toISOString(),
+      },
+    }));
+  };
+
+  const handleSafetyRatingChange = (evaluationId, criterionKey, value) => {
+    setSafetyDrafts(prev => ({
+      ...prev,
+      [evaluationId]: {
+        ...prev[evaluationId],
+        ratings: {
+          ...prev[evaluationId].ratings,
+          [criterionKey]: value,
+        },
+      },
+    }));
+  };
+
+  const handleSafetyTextChange = (evaluationId, field, value) => {
+    setSafetyDrafts(prev => ({
+      ...prev,
+      [evaluationId]: {
+        ...prev[evaluationId],
+        [field]: value,
       },
     }));
   };
@@ -175,6 +581,7 @@ const Evaluations = () => {
         ...teacherRatings[currentTeacherId],
         remarks,
         strengths,
+        questionnaireVersion: 2,
         submittedAt: new Date().toISOString(),
         completed: true,
       },
@@ -194,6 +601,7 @@ const Evaluations = () => {
         ...serviceRatings[currentServiceId],
         remarks,
         strengths,
+        questionnaireVersion: 2,
         submittedAt: new Date().toISOString(),
         completed: true,
       },
@@ -205,9 +613,60 @@ const Evaluations = () => {
 
   const teacherCriteriaKeys = TEACHER_CRITERIA.map(c => c.key);
   const serviceCriteriaKeys = SERVICE_CRITERIA.map(c => c.key);
+  const facilityCriteriaKeys = FACILITY_SURVEY_CRITERIA.map(c => c.key);
 
   const completedTeachers = getCompletedCount(teacherRatings, SAMPLE_TEACHERS, teacherCriteriaKeys);
   const completedServices = getCompletedCount(serviceRatings, SAMPLE_SERVICES, serviceCriteriaKeys);
+  const completedFacilities = Object.values(facilityRatings)
+    .filter((rating) => rating.submittedAt && rating.questionnaireVersion === 3).length;
+  const completedSafetyEvaluations = SAFETY_EVALUATIONS
+    .filter(({ id }) => safetyEvaluations[id]?.submittedAt).length;
+
+  const submitSafetyEvaluation = (evaluationId, event) => {
+    event.preventDefault();
+    const updatedEvaluations = {
+      ...safetyEvaluations,
+      [evaluationId]: {
+        ...safetyDrafts[evaluationId],
+        questionnaireVersion: 1,
+        submittedAt: new Date().toISOString(),
+      },
+    };
+    setSafetyEvaluations(updatedEvaluations);
+    sessionStorage.setItem('kaplag-safety-evaluations', JSON.stringify(updatedEvaluations));
+    setToast({ type: 'success', message: translate('Safety evaluation saved for this session.') });
+  };
+
+  const submitFacilitySurvey = (event) => {
+    event.preventDefault();
+    const previousResponse = facilityRatings[selectedFacilityId];
+    const legacyComments = previousResponse?.questionnaireVersion === 2
+      ? previousResponse.legacyComments ?? previousResponse.comments ?? ''
+      : previousResponse?.questionnaireVersion === 3
+        ? previousResponse.legacyComments ?? ''
+        : previousResponse?.comments ?? '';
+    const updatedRatings = {
+      ...facilityRatings,
+      [selectedFacilityId]: {
+        ratings: Object.fromEntries(
+          FACILITY_SURVEY_CRITERIA
+            .filter(({ key }) => facilityDraft[key] != null)
+            .map(({ key }) => [key, facilityDraft[key]])
+        ),
+        strengths: facilityStrengths.trim(),
+        comments: facilityComments.trim(),
+        legacyComments,
+        legacyRatings: previousResponse && previousResponse.questionnaireVersion !== 3
+          ? previousResponse.ratings
+          : previousResponse?.legacyRatings,
+        questionnaireVersion: 3,
+        submittedAt: new Date().toISOString(),
+      },
+    };
+    setFacilityRatings(updatedRatings);
+    sessionStorage.setItem('kaplag-facility-surveys', JSON.stringify(updatedRatings));
+    setToast({ type: 'success', message: translate('Facility survey saved for this session.') });
+  };
 
   return (
     <>
@@ -216,7 +675,7 @@ const Evaluations = () => {
         <div>
           <p className="schedule-kicker">{translate('Evaluations')}</p>
           <h1 tabIndex="-1">{translate('Evaluations')}</h1>
-          <p>{translate('Help improve teaching quality and university services by sharing your feedback.')}</p>
+          <p>{translate('Help improve teaching, university services, campus facilities, and safety by sharing your feedback.')}</p>
         </div>
         <div className="evaluation-stats" role="status" aria-live="polite">
           <span className="stat stat-teacher">
@@ -228,6 +687,16 @@ const Evaluations = () => {
             <span className="stat-icon">🏢</span>
             <span className="stat-count">{completedServices}/{SAMPLE_SERVICES.length}</span>
             <span className="stat-label">{translate('Services Evaluated')}</span>
+          </span>
+          <span className="stat stat-facility">
+            <span className="stat-icon">🏫</span>
+            <span className="stat-count">{completedFacilities}/{campusFacilities.length}</span>
+            <span className="stat-label">{translate('Facilities Surveyed')}</span>
+          </span>
+          <span className="stat stat-safety">
+            <span className="stat-icon">🛡️</span>
+            <span className="stat-count">{completedSafetyEvaluations}/{SAFETY_EVALUATIONS.length}</span>
+            <span className="stat-label">{translate('Safety Evaluations')}</span>
           </span>
         </div>
       </section>
@@ -253,6 +722,30 @@ const Evaluations = () => {
           </button>
           <button
             role="tab"
+            aria-selected={activeTab === 'facility'}
+            onClick={() => setActiveTab('facility')}
+            className={activeTab === 'facility' ? 'active' : ''}
+          >
+            🏫 {translate('Campus Facilities Survey')}
+          </button>
+          <button
+            role="tab"
+            aria-selected={activeTab === 'campusSafety'}
+            onClick={() => setActiveTab('campusSafety')}
+            className={activeTab === 'campusSafety' ? 'active' : ''}
+          >
+            🛡️ {translate('Campus Safety Evaluation')}
+          </button>
+          <button
+            role="tab"
+            aria-selected={activeTab === 'collegeSafety'}
+            onClick={() => setActiveTab('collegeSafety')}
+            className={activeTab === 'collegeSafety' ? 'active' : ''}
+          >
+            🏢 {translate('College Safety Evaluation')}
+          </button>
+          <button
+            role="tab"
             aria-selected={activeTab === 'history'}
             onClick={() => setActiveTab('history')}
             className={activeTab === 'history' ? 'active' : ''}
@@ -266,7 +759,7 @@ const Evaluations = () => {
       {activeTab === 'teacher' && (
         <section className="portal-card card-full teacher-evaluation-list" aria-labelledby="teacher-eval-title">
           <h2 id="teacher-eval-title">{translate('Teacher & Subject Evaluation')}</h2>
-          <p className="evaluation-intro">{translate('Rate each criterion from 1 (Poor) to 5 (Excellent). Click a teacher to add remarks and submit.')}</p>
+          <p className="evaluation-intro">{translate('Answer 10 Likert-scale statements about each instructor. Click a teacher to complete the questionnaire.')}</p>
 
           <div className="evaluation-grid">
             {SAMPLE_TEACHERS.map((teacher) => {
@@ -303,16 +796,19 @@ const Evaluations = () => {
                   </div>
 
                   <div className="criteria-preview">
-                    {TEACHER_CRITERIA.map((c) => (
-                      <div key={c.key} className="criterion-mini" title={`${c.label}: ${rating?.[c.key] ? `${rating[c.key]}/5` : translate('Not rated')}`}>
-                        <span className="criterion-label">{c.short}</span>
-                        <div className="star-row" aria-label={`${c.label}: ${rating?.[c.key] || translate('Not rated')}`}>
-                          {[1,2,3,4,5].map((star) => (
-                            <span key={star} className={star <= (rating?.[c.key] || 0) ? 'filled' : ''}>★</span>
-                          ))}
+                    {TEACHER_CATEGORIES.map((category) => {
+                      const average = getAverageRating(rating, category.criteria.map(({ key }) => key));
+                      return (
+                        <div key={category.key} className="criterion-mini" title={`${translate(category.label)}: ${average ? `${average.toFixed(1)}/5` : translate('Not rated')}`}>
+                          <span className="criterion-label">{translate(category.label)}</span>
+                          <div className="star-row" aria-label={`${translate(category.label)}: ${average ? `${average.toFixed(1)}/5` : translate('Not rated')}`}>
+                            {[1,2,3,4,5].map((star) => (
+                              <span key={star} className={star <= Math.round(average) ? 'filled' : ''}>★</span>
+                            ))}
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
 
                   <div className="card-footer">
@@ -345,7 +841,7 @@ const Evaluations = () => {
           <div className="service-eval-header">
             <div>
               <h2 id="service-eval-title">{translate('University Service Evaluation')}</h2>
-              <p className="evaluation-intro">{translate('Evaluate only the services you have personally used. Check "I used this service" to enable rating.')}</p>
+              <p className="evaluation-intro">{translate('For services you have personally used, answer 10 Likert-scale statements and two optional open-ended questions.')}</p>
             </div>
             {/* Grievance Form Link */}
             <a
@@ -409,7 +905,7 @@ const Evaluations = () => {
                     <label className="checkbox-label">
                       <input
                         type="checkbox"
-                        checked={isUsed}
+                        checked={Boolean(isUsed)}
                         onChange={() => toggleServiceUsed(service.id)}
                         aria-label={`${translate('I used this service')} ${service.name}`}
                       />
@@ -422,16 +918,19 @@ const Evaluations = () => {
                   {isUsed && (
                     <>
                       <div className="criteria-preview">
-                        {SERVICE_CRITERIA.map((c) => (
-                          <div key={c.key} className="criterion-mini" title={`${c.label}: ${rating?.[c.key] ? `${rating[c.key]}/5` : translate('Not rated')}`}>
-                            <span className="criterion-label">{c.short}</span>
-                            <div className="star-row" aria-label={`${c.label}: ${rating?.[c.key] || translate('Not rated')}`}>
+                        {SERVICE_CATEGORIES.map((category) => {
+                          const categoryAverage = getAverageRating(rating, category.criteria.map(({ key }) => key));
+                          return (
+                            <div key={category.key} className="criterion-mini" title={`${translate(category.label)}: ${categoryAverage ? `${categoryAverage.toFixed(1)}/5` : translate('Not rated')}`}>
+                              <span className="criterion-label">{translate(category.label)}</span>
+                              <div className="star-row" aria-label={`${translate(category.label)}: ${categoryAverage ? `${categoryAverage.toFixed(1)}/5` : translate('Not rated')}`}>
                               {[1,2,3,4,5].map((star) => (
-                                <span key={star} className={star <= (rating?.[c.key] || 0) ? 'filled' : ''}>★</span>
+                                  <span key={star} className={star <= Math.round(categoryAverage) ? 'filled' : ''}>★</span>
                               ))}
+                              </div>
                             </div>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
 
                       <div className="card-footer">
@@ -472,6 +971,106 @@ const Evaluations = () => {
         </section>
       )}
 
+      {activeTab === 'facility' && (
+        <section className="portal-card card-full facility-survey" aria-labelledby="facility-survey-title">
+          <h2 id="facility-survey-title">{translate('Campus Facility Survey')}</h2>
+          <p className="evaluation-intro">
+            {translate('Share feedback about a campus facility by answering 10 Likert-scale statements and two optional open-ended questions.')}
+          </p>
+          <p className="facility-survey-note">
+            {translate('Your response is saved only in this browser session and is not sent to the university.')}
+          </p>
+          <form className="facility-survey-form" onSubmit={submitFacilitySurvey}>
+            <label className="facility-survey-select">
+              {translate('Select a facility')}
+              <select
+                value={selectedFacilityId}
+                onChange={(event) => {
+                  const facilityId = event.target.value;
+                  const saved = facilityRatings[facilityId];
+                  setSelectedFacilityId(facilityId);
+                  setFacilityDraft(withoutFacilitySafetyRating(saved?.ratings));
+                  setFacilityComments(saved?.questionnaireVersion >= 2 ? saved.comments ?? '' : '');
+                  setFacilityStrengths(saved?.questionnaireVersion >= 2 ? saved.strengths ?? '' : '');
+                }}
+                required
+              >
+                {campusFacilities.map((facility) => (
+                  <option key={facility.id} value={facility.id}>{facility.name}</option>
+                ))}
+              </select>
+            </label>
+
+            <p className="likert-instructions">{translate('Scale: 1 Strongly Disagree, 2 Disagree, 3 Neither Agree nor Disagree, 4 Agree, 5 Strongly Agree. Choose one answer per statement.')}</p>
+            <div className="teacher-questionnaire">
+              {FACILITY_CATEGORIES.map((category) => (
+                <fieldset key={category.key} className="likert-category">
+                  <legend>{translate(category.label)}</legend>
+                  {category.criteria.map((criterion) => {
+                    const questionId = `facility-${selectedFacilityId}-${criterion.key}`;
+                    return (
+                      <fieldset key={criterion.key} className="likert-question">
+                        <legend id={questionId}>{translate(criterion.label)}</legend>
+                        <LikertScale
+                          name={questionId}
+                          labelId={questionId}
+                          value={facilityDraft[criterion.key] ?? null}
+                          onChange={(value) => setFacilityDraft(current => ({ ...current, [criterion.key]: value }))}
+                          translate={translate}
+                        />
+                      </fieldset>
+                    );
+                  })}
+                </fieldset>
+              ))}
+            </div>
+
+            <h3 className="open-ended-heading">{translate('Open-Ended Questions')}</h3>
+            <p className="likert-instructions">{translate('Both open-ended questions are optional.')}</p>
+            <label className="facility-survey-comments">
+              {translate('What do you value most about this facility?')}
+              <textarea
+                value={facilityStrengths}
+                onChange={(event) => setFacilityStrengths(event.target.value)}
+                placeholder={translate('Share what works well about this facility.')}
+                rows={3}
+              />
+            </label>
+            <label className="facility-survey-comments">
+              {translate('What is one improvement that would make this facility more useful or accessible?')}
+              <textarea
+                value={facilityComments}
+                onChange={(event) => setFacilityComments(event.target.value)}
+                placeholder={translate('Share one constructive improvement.')}
+                rows={3}
+              />
+            </label>
+            <button
+              type="submit"
+              className="eval-action-btn"
+              disabled={!facilityCriteriaKeys.every(key => facilityDraft[key] != null)}
+            >
+              {facilityRatings[selectedFacilityId]?.submittedAt
+                ? translate('Update facility survey')
+                : translate('Submit facility survey')}
+            </button>
+          </form>
+        </section>
+      )}
+
+      {SAFETY_EVALUATIONS.map((evaluation) => activeTab === evaluation.id && (
+        <SafetyEvaluationForm
+          key={evaluation.id}
+          evaluation={evaluation}
+          response={safetyDrafts[evaluation.id]}
+          submittedAt={safetyEvaluations[evaluation.id]?.submittedAt}
+          onRatingChange={handleSafetyRatingChange}
+          onTextChange={handleSafetyTextChange}
+          onSubmit={(event) => submitSafetyEvaluation(evaluation.id, event)}
+          translate={translate}
+        />
+      ))}
+
       {/* History Tab */}
       {activeTab === 'history' && (
         <section className="portal-card card-full evaluation-history" aria-labelledby="history-title">
@@ -486,7 +1085,9 @@ const Evaluations = () => {
                   .filter(([, r]) => r.completed)
                   .map(([id, r]) => {
                     const teacher = SAMPLE_TEACHERS.find(t => t.id === id);
-                    const avg = getAverageRating(r, teacherCriteriaKeys);
+                    const hasCurrentRatings = TEACHER_CRITERIA.some(({ key }) => r[key] != null);
+                    const historyCriteria = hasCurrentRatings ? TEACHER_CRITERIA : LEGACY_TEACHER_CRITERIA;
+                    const avg = getAverageRating(r, historyCriteria.map(({ key }) => key));
                     return (
                       <article key={id} className="history-card">
                         <div className="history-header">
@@ -500,20 +1101,20 @@ const Evaluations = () => {
                           </div>
                         </div>
                         <div className="history-details">
-                          {TEACHER_CRITERIA.map(c => (
+                          {historyCriteria.map(c => (
                             <span key={c.key} className="history-criterion">
-                              {c.short}: {r[c.key]}/5
+                              {translate(c.short)}: {r[c.key] ?? translate('Not rated')}{r[c.key] != null && '/5'}
                             </span>
                           ))}
                         </div>
                         {r.strengths && (
                           <div className="history-remarks strengths">
-                            <strong>{translate('Strengths:')}</strong> {r.strengths}
+                            <strong>{translate(r.questionnaireVersion === 2 ? 'What teaching practice most supported your learning?' : 'Strengths:')}</strong> {r.strengths}
                           </div>
                         )}
                         {r.remarks && (
                           <div className="history-remarks improvements">
-                            <strong>{translate('Suggestions:')}</strong> {r.remarks}
+                            <strong>{translate(r.questionnaireVersion === 2 ? 'What is one specific change that could improve your learning experience?' : 'Suggestions:')}</strong> {r.remarks}
                           </div>
                         )}
                         <div className="history-date">
@@ -535,7 +1136,9 @@ const Evaluations = () => {
                   .filter(([, r]) => r.completed)
                   .map(([id, r]) => {
                     const service = SAMPLE_SERVICES.find(s => s.id === id);
-                    const avg = getAverageRating(r, serviceCriteriaKeys);
+                    const hasCurrentRatings = r.questionnaireVersion === 2;
+                    const historyCriteria = hasCurrentRatings ? SERVICE_CRITERIA : LEGACY_SERVICE_CRITERIA;
+                    const avg = getAverageRating(r, historyCriteria.map(({ key }) => key));
                     return (
                       <article key={id} className="history-card">
                         <div className="history-header">
@@ -549,20 +1152,20 @@ const Evaluations = () => {
                           </div>
                         </div>
                         <div className="history-details">
-                          {SERVICE_CRITERIA.map(c => (
+                          {historyCriteria.map(c => (
                             <span key={c.key} className="history-criterion">
-                              {c.short}: {r[c.key]}/5
+                              {translate(c.short)}: {r[c.key] ?? translate('Not rated')}{r[c.key] != null && '/5'}
                             </span>
                           ))}
                         </div>
                         {r.strengths && (
                           <div className="history-remarks strengths">
-                            <strong>{translate('What worked well:')}</strong> {r.strengths}
+                            <strong>{translate(hasCurrentRatings ? 'What was most helpful about your experience with this service?' : 'What worked well:')}</strong> {r.strengths}
                           </div>
                         )}
                         {r.remarks && (
                           <div className="history-remarks improvements">
-                            <strong>{translate('Suggestions:')}</strong> {r.remarks}
+                            <strong>{translate(hasCurrentRatings ? 'What is one change that would improve this service?' : 'Suggestions:')}</strong> {r.remarks}
                           </div>
                         )}
                         <div className="history-date">
@@ -575,11 +1178,133 @@ const Evaluations = () => {
             </div>
           )}
 
+          {campusFacilities.some(({ id }) => facilityRatings[id]?.submittedAt) && (
+            <div className="history-section">
+              <h3>🏫 {translate('Facility Surveys')}</h3>
+              <div className="history-list">
+                {campusFacilities
+                  .filter(({ id }) => facilityRatings[id]?.submittedAt)
+                  .map((facility) => {
+                    const response = facilityRatings[facility.id];
+                  const historyCriteria = response.questionnaireVersion === 3
+                      ? FACILITY_SURVEY_CRITERIA
+                    : response.questionnaireVersion === 2
+                      ? PREVIOUS_FACILITY_SURVEY_CRITERIA
+                      : LEGACY_FACILITY_SURVEY_CRITERIA;
+                    const average = getAverageRating(
+                      response.ratings,
+                      historyCriteria.map(({ key }) => key)
+                    );
+                    return (
+                      <article key={facility.id} className="history-card">
+                        <div className="history-header">
+                          <div>
+                            <strong>{facility.name}</strong>
+                            <span className="history-meta">{facility.category}</span>
+                          </div>
+                          <div className="history-rating">
+                            <span className="avg-value">{average.toFixed(1)}</span>
+                            <span>/5.0</span>
+                          </div>
+                        </div>
+                        <div className="history-details">
+                          {historyCriteria.map((criterion) => (
+                            <span key={criterion.key} className="history-criterion">
+                              {translate(criterion.short || criterion.label)}: {response.ratings[criterion.key] ?? translate('Not rated')}{response.ratings[criterion.key] != null && '/5'}
+                            </span>
+                          ))}
+                        </div>
+                        {response.questionnaireVersion >= 2 && response.strengths && (
+                          <div className="history-remarks strengths">
+                            <strong>{translate('What do you value most about this facility?')}</strong> {response.strengths}
+                          </div>
+                        )}
+                        {response.legacyRatings?.safety != null && (
+                          <div className="history-remarks">
+                            <strong>{translate('Previous facility safety rating:')}</strong> {response.legacyRatings.safety}/5
+                          </div>
+                        )}
+                        {response.legacyComments && (
+                          <div className="history-remarks">
+                            <strong>{translate('Previous comments:')}</strong> {response.legacyComments}
+                          </div>
+                        )}
+                        {response.comments && (
+                          <div className="history-remarks improvements">
+                            {response.questionnaireVersion >= 2 && (
+                              <strong>{translate('What is one improvement that would make this facility more useful or accessible?')} </strong>
+                            )}
+                            {response.comments}
+                          </div>
+                        )}
+                        <div className="history-date">
+                          {translate('Submitted')}: {new Date(response.submittedAt).toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' })}
+                        </div>
+                      </article>
+                    );
+                  })}
+              </div>
+            </div>
+          )}
+
+          {SAFETY_EVALUATIONS.some(({ id }) => safetyEvaluations[id]?.submittedAt) && (
+            <div className="history-section">
+              <h3>🛡️ {translate('Safety Evaluations')}</h3>
+              <div className="history-list">
+                {SAFETY_EVALUATIONS
+                  .filter(({ id }) => safetyEvaluations[id]?.submittedAt)
+                  .map((evaluation) => {
+                    const response = safetyEvaluations[evaluation.id];
+                    const criteria = SAFETY_CRITERIA[evaluation.id];
+                    const average = getAverageRating(
+                      response.ratings,
+                      criteria.map(({ key }) => key)
+                    );
+                    return (
+                      <article key={evaluation.id} className="history-card">
+                        <div className="history-header">
+                          <div>
+                            <strong>{translate(evaluation.title)}</strong>
+                          </div>
+                          <div className="history-rating">
+                            <span className="avg-value">{average.toFixed(1)}</span>
+                            <span>/5.0</span>
+                          </div>
+                        </div>
+                        <div className="history-details">
+                          {criteria.map((criterion) => (
+                            <span key={criterion.key} className="history-criterion">
+                              {translate(criterion.short)}: {response.ratings[criterion.key] ?? translate('Not rated')}{response.ratings[criterion.key] != null && '/5'}
+                            </span>
+                          ))}
+                        </div>
+                        {response.strengths && (
+                          <div className="history-remarks strengths">
+                            <strong>{translate(evaluation.strengthsQuestion)}</strong> {response.strengths}
+                          </div>
+                        )}
+                        {response.improvement && (
+                          <div className="history-remarks improvements">
+                            <strong>{translate(evaluation.improvementQuestion)}</strong> {response.improvement}
+                          </div>
+                        )}
+                        <div className="history-date">
+                          {translate('Submitted')}: {new Date(response.submittedAt).toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' })}
+                        </div>
+                      </article>
+                    );
+                  })}
+              </div>
+            </div>
+          )}
+
           {Object.keys(teacherRatings).filter(k => teacherRatings[k].completed).length === 0 &&
-           Object.keys(serviceRatings).filter(k => serviceRatings[k].completed).length === 0 && (
+           Object.keys(serviceRatings).filter(k => serviceRatings[k].completed).length === 0 &&
+           !campusFacilities.some(({ id }) => facilityRatings[id]?.submittedAt) &&
+           !SAFETY_EVALUATIONS.some(({ id }) => safetyEvaluations[id]?.submittedAt) && (
             <div className="empty-page">
               <h2>{translate('No evaluations submitted yet')}</h2>
-              <p>{translate('Complete teacher or service evaluations to see them here.')}</p>
+              <p>{translate('Complete a teacher, service, facility, or safety evaluation to see it here.')}</p>
             </div>
           )}
         </section>
@@ -611,68 +1336,69 @@ const Evaluations = () => {
             <div className="modal-body">
               {/* Quick rating summary */}
               <div className="rating-summary">
-                <h3>{translate('Quick Ratings')}</h3>
-                <div className="rating-grid">
-                  {(currentTeacherId ? TEACHER_CRITERIA : SERVICE_CRITERIA).map((c) => {
-                    const ratings = currentTeacherId ? teacherRatings[currentTeacherId] : serviceRatings[currentServiceId];
-                    return (
-                      <div key={c.key} className="rating-item">
-                        <label>{c.label}</label>
-                        <div className="star-input" role="radiogroup" aria-label={c.label}>
-                          {[1,2,3,4,5].map((star) => (
-                            <button
-                              key={star}
-                              type="button"
-                              className={`star-btn ${star <= (ratings?.[c.key] || 0) ? 'filled' : ''}`}
-                              onClick={() => currentTeacherId
-                                ? handleTeacherRatingChange(currentTeacherId, c.key, star)
-                                : handleServiceRatingChange(currentServiceId, c.key, star)}
-                              aria-label={`${STAR_LABELS[star-1]} (${star}/5)`}
-                              aria-pressed={star === (ratings?.[c.key] || 0)}
-                            >
-                              ★
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  })}
+                <h3>{translate(currentTeacherId ? 'Teacher Evaluation Questions' : 'Service Evaluation Questions')}</h3>
+                <p className="likert-instructions">{translate('Scale: 1 Strongly Disagree, 2 Disagree, 3 Neither Agree nor Disagree, 4 Agree, 5 Strongly Agree. Choose one answer per statement.')}</p>
+                <div className="teacher-questionnaire">
+                  {(currentTeacherId ? TEACHER_CATEGORIES : SERVICE_CATEGORIES).map((category) => (
+                    <fieldset key={category.key} className="likert-category">
+                      <legend>{translate(category.label)}</legend>
+                      {category.criteria.map((criterion) => {
+                        const evaluationId = currentTeacherId || currentServiceId;
+                        const questionId = `${currentTeacherId ? 'teacher' : 'service'}-${evaluationId}-${criterion.key}`;
+                        const ratings = currentTeacherId ? teacherRatings[currentTeacherId] : serviceRatings[currentServiceId];
+                        return (
+                          <fieldset key={criterion.key} className="likert-question">
+                            <legend id={questionId}>{translate(criterion.label)}</legend>
+                            <LikertScale
+                              name={questionId}
+                              labelId={questionId}
+                              value={ratings?.[criterion.key] ?? null}
+                              onChange={(value) => currentTeacherId
+                                ? handleTeacherRatingChange(currentTeacherId, criterion.key, value)
+                                : handleServiceRatingChange(currentServiceId, criterion.key, value)}
+                              translate={translate}
+                            />
+                          </fieldset>
+                        );
+                      })}
+                    </fieldset>
+                  ))}
                 </div>
               </div>
 
-              {/* Strengths & Remarks */}
+              {/* Two optional open-ended responses */}
               <div className="remarks-section">
+                <h3 className="open-ended-heading">{translate('Open-Ended Questions')}</h3>
                 <div className="form-group">
-                  <label htmlFor="strengths">{translate('What worked well / Strengths')}</label>
+                  <label htmlFor="strengths">{translate(currentTeacherId ? 'What teaching practice most supported your learning?' : 'What was most helpful about your experience with this service?')}</label>
                   <textarea
                     id="strengths"
                     value={strengths}
                     onChange={(e) => setStrengths(e.target.value)}
-                    placeholder={currentTeacherId
-                      ? translate('e.g., Clear explanations, approachable, well-organized lectures...')
-                      : translate('e.g., Fast processing, friendly staff, clear instructions, online options...')}
+                    placeholder={translate(currentTeacherId
+                      ? 'e.g., Clear explanations, approachable, well-organized lectures...'
+                      : 'e.g., Helpful staff, clear instructions, convenient access...')}
                     rows={3}
                     aria-describedby="strengths-help"
                   />
                   <div id="strengths-help" className="form-text">
-                    {translate('Optional but encouraged. Highlight what the teacher/service does well.')}
+                    {translate('Optional. Share an example if you wish.')}
                   </div>
                 </div>
-
                 <div className="form-group">
-                  <label htmlFor="remarks">{translate('Suggestions for Improvement')}</label>
+                  <label htmlFor="remarks">{translate(currentTeacherId ? 'What is one specific change that could improve your learning experience?' : 'What is one change that would improve this service?')}</label>
                   <textarea
                     id="remarks"
                     value={remarks}
                     onChange={(e) => setRemarks(e.target.value)}
-                    placeholder={currentTeacherId
-                      ? translate('e.g., More examples in lectures, faster grading return, additional office hours...')
-                      : translate('e.g., Longer office hours, online appointment system, clearer forms, faster response...')}
+                    placeholder={translate(currentTeacherId
+                      ? 'e.g., More examples in lectures, faster grading return, additional office hours...'
+                      : 'e.g., Shorter processing time, clearer steps, more convenient hours...')}
                     rows={3}
                     aria-describedby="remarks-help"
                   />
                   <div id="remarks-help" className="form-text">
-                    {translate('Optional. Constructive feedback helps improve the experience for everyone.')}
+                    {translate('Optional. Focus on one constructive suggestion.')}
                   </div>
                 </div>
               </div>
@@ -686,7 +1412,10 @@ const Evaluations = () => {
                 type="button"
                 className="btn btn-primary"
                 onClick={currentTeacherId ? submitTeacherEval : submitServiceEval}
-                disabled={submitting}
+                disabled={submitting || Boolean(
+                  (currentTeacherId && !teacherCriteriaKeys.every(key => teacherRatings[currentTeacherId]?.[key] != null)) ||
+                  (currentServiceId && !serviceCriteriaKeys.every(key => serviceRatings[currentServiceId]?.[key] != null))
+                )}
               >
                 {submitting ? translate('Submitting...') : translate('Submit Evaluation')}
               </button>
