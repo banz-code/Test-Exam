@@ -2152,8 +2152,8 @@ button.profile-photo-avatar {
   font-weight: 600;
 }
 .day-tabs button:hover { background: var(--maroon-light); }
-.day-tabs button[aria-selected="true"],
-.day-tabs button[aria-selected="true"]:hover {
+.day-tabs button[aria-pressed="true"],
+.day-tabs button[aria-pressed="true"]:hover {
   background: var(--maroon);
   color: var(--on-maroon);
 }
@@ -2323,23 +2323,13 @@ button.profile-photo-avatar {
 }
 .form5-document-heading {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) 150px;
+  grid-template-columns: 36px minmax(0, 1fr) 150px;
   align-items: center;
   gap: 8px;
   padding: 5px 0 8px;
   border-bottom: 1px solid #444;
 }
-.form5-seal {
-  display: grid;
-  width: 28px;
-  height: 28px;
-  place-items: center;
-  border: 1px solid #777;
-  border-radius: 50%;
-  color: var(--maroon);
-  font-size: 8px;
-  font-weight: 700;
-}
+.form5-logo { width: 32px; height: 32px; object-fit: contain; }
 .form5-document-heading p,
 .form5-document-heading h2 { margin: 0 0 3px; }
 .form5-document-heading p { color: var(--maroon); font-size: 8px; font-weight: 700; text-transform: uppercase; }

@@ -116,6 +116,7 @@ export const translations = {
   'Your term at a glance — classes, deadlines, and announcements.': 'Term mo sa isang tingin — klase, deadline, at anunsiyo.',
   'Dashboard shortcuts': 'Mga shortcut sa Dashboard',
   'No classes today': 'Walang klase ngayon',
+  'No classes scheduled for this day.': 'Walang nakatakdang klase sa araw na ito.',
   'Upcoming deadlines': 'Darating na deadline',
   'Recent announcements': 'Latest anunsiyo',
 

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { student } from '../data/student';
 import { schedule } from '../data/sample';
@@ -6,7 +7,15 @@ import { useTranslation } from '../context/TranslationContext.jsx';
 
 const Dashboard = () => {
   const { translate } = useTranslation();
+  const [selectedDay, setSelectedDay] = useState('Mon');
   const recentAnnouncements = getRecentAnnouncements(5);
+  const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+  const selectedDaySchedule = schedule.filter((item) => item.day === selectedDay);
+  const nextClass = selectedDaySchedule[0];
+  const handleNotificationsClick = () => {
+    document.getElementById('dashboard-announcements')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('announcements-title')?.focus({ preventScroll: true });
+  };
 
   const categoryConfig = {
     // Colors updated for WCAG AA contrast (4.5:1 minimum)
@@ -22,7 +31,14 @@ const Dashboard = () => {
           <h1 tabIndex="-1">{translate('Dashboard')}</h1>
           <p>{translate('Your term at a glance — classes, deadlines, and announcements.')}</p>
         </div>
-        <button type="button" className="dashboard-notifications" aria-label={translate('Notifications')}>
+        <button
+          type="button"
+          className="dashboard-notifications"
+          aria-label={translate('Notifications')}
+          aria-controls="dashboard-announcements"
+          title={translate('View all announcements')}
+          onClick={handleNotificationsClick}
+        >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
             <path d="M13.7 21a2 2 0 0 1-3.4 0" />
@@ -55,17 +71,33 @@ const Dashboard = () => {
 
       <section className="portal-card" aria-labelledby="classes-title">
         <h2 id="classes-title">{translate("Today's classes")}</h2>
-        <div className="day-tabs" role="tablist" aria-label={translate('Day of the week')}>
-          {['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map((day) => (
-            <button key={day} type="button" role="tab" aria-selected={day === 'Mon'}>{day}</button>
+        <div className="day-tabs" role="group" aria-label={translate('Day of the week')}>
+          {weekdays.map((day) => (
+            <button
+              key={day}
+              type="button"
+              aria-pressed={day === selectedDay}
+              onClick={() => setSelectedDay(day)}
+            >
+              {day}
+            </button>
           ))}
         </div>
-        <p className="up-next"><strong>{translate('Up next:')}</strong> MATH 55 · 10:00–11:00 · ACAD 201</p>
-        <ul className="portal-list">
-          {schedule.map((item) => (
-            <li key={item.code}><strong>{item.code}</strong> · {item.name}<br />{item.time} · {item.room}</li>
-          ))}
-        </ul>
+        <div aria-live="polite">
+          <p className="up-next">
+            <strong>{translate('Up next:')}</strong>{' '}
+            {nextClass
+              ? `${nextClass.code} · ${nextClass.time} · ${nextClass.room}`
+              : translate('No classes scheduled for this day.')}
+          </p>
+          {selectedDaySchedule.length > 0 && (
+            <ul className="portal-list">
+              {selectedDaySchedule.map((item) => (
+                <li key={item.code}><strong>{item.code}</strong> · {item.name}<br />{item.time} · {item.room}</li>
+              ))}
+            </ul>
+          )}
+        </div>
         <Link className="card-link" to="/class-schedule">{translate('View full schedule')}</Link>
       </section>
 
@@ -78,8 +110,8 @@ const Dashboard = () => {
         </ul>
       </section>
 
-      <section className="portal-card announcements-card" aria-labelledby="announcements-title">
-        <h2 id="announcements-title">{translate('Announcements')} ({announcements.length})</h2>
+      <section id="dashboard-announcements" className="portal-card announcements-card" aria-labelledby="announcements-title">
+        <h2 id="announcements-title" tabIndex="-1">{translate('Announcements')} ({announcements.length})</h2>
         {recentAnnouncements.map((item) => {
           const config = categoryConfig[item.category];
           const cardStyle = { borderLeftColor: config.color, background: config.bg, color: config.textColor };

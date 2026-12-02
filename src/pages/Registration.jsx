@@ -44,7 +44,11 @@ const Form5Preview = ({ student, scheduleRows, selectedBlock, isRegistrationSave
         {translate('Official receipt only when amount paid and O.R. number are recorded · Unofficial preview')}
       </p>
       <header className="form5-document-heading">
-        <span className="form5-seal" aria-hidden="true">UPM</span>
+        <img
+          className="form5-logo"
+          src={`${import.meta.env.BASE_URL}img/Logo.png`}
+          alt={translate('University of the Philippines Mindanao seal')}
+        />
         <div>
           <p>{translate('University of the Philippines Mindanao')}</p>
           <h2 id="registration-form5-title">{translate('UP Form 5 · Certificate of Registration')}</h2>
@@ -262,6 +266,18 @@ const Registration = () => {
       if (dialog.open) dialog.close();
       trigger?.focus();
     };
+  }, [showForm5Preview]);
+
+  useEffect(() => {
+    if (!showForm5Preview) return undefined;
+    const closePreviewOnEscape = (event) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      setShowForm5Preview(false);
+    };
+    document.addEventListener('keydown', closePreviewOnEscape, true);
+    return () => document.removeEventListener('keydown', closePreviewOnEscape, true);
   }, [showForm5Preview]);
 
   useEffect(() => {
