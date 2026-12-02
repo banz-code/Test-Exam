@@ -337,6 +337,35 @@ const Login = ({ onLogin }) => {
                   </Button>
                 </div>
 
+                <details className="freshie-help">
+                  <summary className="freshie-help-summary">
+                    <span>{translate('First time here? Freshie guide')}</span>
+                    <span className="freshie-help-action">{translate('Open guide')}</span>
+                  </summary>
+                  <div className="freshie-help-content">
+                    <p>{translate('KAPLAG is a learning prototype, not an official UP system. Use the demo account below to explore; do not enter your real password or sensitive information.')}</p>
+
+                    <h3>{translate('How to use the portal')}</h3>
+                    <ol>
+                      <li>{translate('Sign in using the demo account shown above or select Autofill.')}</li>
+                      <li>{translate('Start at Dashboard for an overview, then use the portal menu to explore Student Information, Registration, Class Schedule, Grades, and other sections.')}</li>
+                      <li>{translate('Records and actions in this prototype are samples and are not submitted to official UP systems. Verify official information with the University.')}</li>
+                    </ol>
+
+                    <h3>{translate("Don't have a UP Mail yet?")}</h3>
+                    <p>{translate('You can still explore this prototype with the demo account. For your real UP Mail, follow the account setup instructions provided through official admission or onboarding channels.')}</p>
+                    <ul>
+                      <li>{translate('If you have not received account instructions, ask Admissions or the Office of the University Registrar (OUR) which office handles account issuance.')}</li>
+                      <li>{translate('If your UP Mail has been issued but you cannot access it, contact the Information Technology Office (ITO).')}</li>
+                    </ul>
+                    <div className="freshie-help-links">
+                      <a href="mailto:our@upmin.edu.ph">{translate('Email the OUR about account issuance')}</a>
+                      <a href="mailto:ito@upmin.edu.ph">{translate('Email ITO about technical access')}</a>
+                    </div>
+                    <p className="freshie-help-security">{translate('Never share your password. The demo credentials are only for this prototype.')}</p>
+                  </div>
+                </details>
+
               </Card.Body>
             </Card>
 

@@ -75,6 +75,9 @@ const Dashboard = () => {
             <strong>{student.studentNumber}</strong>
           </span>
         </div>
+        <div className="dashboard-baybayin" role="img" aria-label="Mindanao written in Baybayin">
+          <span className="baybayin-script" lang="tl">ᜋᜒᜈ᜔ᜇᜈᜂ</span>
+        </div>
       </section>
 
       <nav className="dashboard-quick-links" aria-label={translate('Dashboard shortcuts')}>

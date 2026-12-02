@@ -16,6 +16,10 @@ const Header = ({ onMenu, menuExpanded }) => {
       >
         <span /><span /><span />
       </button>
+      <div className="baybayin-watermark" role="img" aria-label="Amuma in Baybayin, meaning to care or nurture">
+        <span className="baybayin-script" lang="tl">ᜀᜋᜓᜋ</span>
+        <span className="baybayin-meaning">Amuma · to care or nurture</span>
+      </div>
       <Link to="/dashboard" className="brand" aria-label="UP Mindanao student portal dashboard">
         <img src={`${import.meta.env.BASE_URL}img/Logo.png`} alt="University of the Philippines Mindanao seal" className="brand-logo" />
         <span className="brand-text">

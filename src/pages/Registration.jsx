@@ -1,8 +1,47 @@
 import { useEffect, useRef, useState } from 'react';
 import { student } from '../data/student';
+import { gradeTerms } from '../data/grades';
 import { blockSchedules, nstpSections, peCourseNames, peSections } from '../data/registration';
 import { form5FeeItems, form5FeeTotals, form5UnavailableAmount } from '../data/fees';
 import { useTranslation } from '../context/TranslationContext.jsx';
+
+const getSavedStudentInformation = () => {
+  const saved = sessionStorage.getItem('kaplag-student-information');
+  return saved ? JSON.parse(saved) : {};
+};
+
+const getForm5Student = (information) => {
+  const nameParts = [information.firstName, information.middleName, information.suffix]
+    .filter((part) => typeof part === 'string' && part.trim())
+    .map((part) => part.trim());
+  const fullName = information.lastName?.trim() && nameParts.length
+    ? `${information.lastName.trim()}, ${nameParts.join(' ')}`.toUpperCase()
+    : student.fullName;
+
+  return {
+    ...student,
+    studentNumber: information.studentNumber || student.studentNumber,
+    fullName,
+    program: information.program || student.program,
+    curriculum: information.curriculum || student.curriculum,
+    college: information.college || student.college,
+    citizenship: information.citizenship || student.citizenship,
+    year: information.yearLevel || student.year,
+  };
+};
+
+const getCourseDetails = (course) => {
+  const courseCode = course.courseCode || course.course;
+  const catalogCourse = gradeTerms
+    .flatMap((term) => term.courses)
+    .find((catalogEntry) => catalogEntry.code === courseCode);
+
+  return {
+    courseCode,
+    title: catalogCourse?.title || peCourseNames[courseCode] || course.course,
+    units: catalogCourse?.units ?? (courseCode.startsWith('PE 2 ') ? 2 : null),
+  };
+};
 
 const getPELabel = (course) => (
   peCourseNames[course] ? `${course} (${peCourseNames[course]})` : course
@@ -21,7 +60,30 @@ const Form5Field = ({ label, value, span = 1 }) => (
   </div>
 );
 
-const Form5Preview = ({ student, scheduleRows, selectedBlock, isRegistrationSaved, form5Status, translate, onClose }) => (
+const Form5Preview = ({ student, studentInformation, scheduleRows, selectedBlock, isRegistrationSaved, form5Status, translate, onClose }) => {
+  const groupedCourses = new Map();
+  scheduleRows.forEach((course) => {
+    const details = getCourseDetails(course);
+    const existing = groupedCourses.get(details.courseCode);
+    const schedule = `${course.dayLabel} ${course.time} / ${translate('Room not provided')}`;
+    if (existing) {
+      existing.sections.push(course.section);
+      existing.schedules.push(schedule);
+    } else {
+      groupedCourses.set(details.courseCode, {
+        ...details,
+        sections: [course.section],
+        schedules: [schedule],
+      });
+    }
+  });
+  const form5Courses = [...groupedCourses.values()];
+  const unitValues = form5Courses.map((course) => course.units);
+  const totalUnits = unitValues.length && unitValues.every(Number.isFinite)
+    ? unitValues.reduce((total, units) => total + units, 0)
+    : null;
+
+  return (
   <section className="portal-card card-full registration-form5" aria-labelledby="registration-form5-title">
     <div className="registration-form5-actions">
       <span className="registration-status">{form5Status}</span>
@@ -59,9 +121,9 @@ const Form5Preview = ({ student, scheduleRows, selectedBlock, isRegistrationSave
       <div className="form5-student-grid">
         <Form5Field label={translate('Student no.')} value={student.studentNumber} />
         <Form5Field label={translate('Name')} value={student.fullName} span={3} />
-        <Form5Field label={translate('SAIS ID')} value={translate('Not provided')} />
-        <Form5Field label={translate('College')} value={translate('Not provided')} />
-        <Form5Field label={translate('Program')} value={student.curriculum.split(' ')[0]} />
+        <Form5Field label={translate('SAIS ID')} value={studentInformation.saIsId || translate('Not provided')} />
+        <Form5Field label={translate('College')} value={student.college} />
+        <Form5Field label={translate('Program')} value={student.program} />
         <Form5Field label={translate('Term & SY')} value={`${student.semester} ${student.academicYear}`} />
 
         <Form5Field label={translate('Registration status')} value={isRegistrationSaved ? translate('Saved for this session') : translate('Draft')} />
@@ -69,20 +131,20 @@ const Form5Preview = ({ student, scheduleRows, selectedBlock, isRegistrationSave
         <Form5Field label={translate('Year level')} value={student.year} />
         <Form5Field label={translate('Block section')} value={selectedBlock?.id || translate('Not provided')} />
         <Form5Field label={translate('Graduating this term?')} value={translate('Not provided')} span={2} />
-        <Form5Field label={translate('Employed')} value={translate('Not provided')} />
-        <Form5Field label={translate('Student housing')} value={translate('Not provided')} />
+        <Form5Field label={translate('Employed')} value={studentInformation.employmentStatus || translate('Not provided')} />
+        <Form5Field label={translate('Student housing')} value={studentInformation.upResidence || studentInformation.residenceType || translate('Not provided')} />
 
-        <Form5Field label={translate('Country of citizenship')} value={translate('Not provided')} />
-        <Form5Field label={translate('Religious preference')} value={translate('Not provided')} />
-        <Form5Field label={translate('Sex')} value={translate('Not provided')} />
-        <Form5Field label={translate('Civil status')} value={translate('Not provided')} />
+        <Form5Field label={translate('Country of citizenship')} value={student.citizenship} />
+        <Form5Field label={translate('Religious preference')} value={studentInformation.religion || translate('Not provided')} />
+        <Form5Field label={translate('Sex')} value={studentInformation.sex || translate('Not provided')} />
+        <Form5Field label={translate('Civil status')} value={studentInformation.civilStatus || translate('Not provided')} />
         <div className="form5-field form5-span-4">
           <span>{translate('Payment details')}</span>
           <div className="form5-payment-fields">
-            <Form5Field label={translate('O.R. no.')} value="—" />
-            <Form5Field label={translate('Transaction no.')} value="—" />
-            <Form5Field label={translate('Date')} value="—" />
-            <Form5Field label={translate('Amount paid')} value="—" />
+            <Form5Field label={translate('O.R. no.')} value={translate('Not recorded')} />
+            <Form5Field label={translate('Transaction no.')} value={translate('Not recorded')} />
+            <Form5Field label={translate('Date')} value={translate('Not recorded')} />
+            <Form5Field label={translate('Amount paid')} value={translate('Not recorded')} />
           </div>
         </div>
       </div>
@@ -102,16 +164,18 @@ const Form5Preview = ({ student, scheduleRows, selectedBlock, isRegistrationSave
                 </tr>
               </thead>
               <tbody>
-                {scheduleRows.length ? scheduleRows.map((course, index) => (
-                  <tr key={`${course.scheduleType}-${course.course}-${course.section}-${index}`}>
-                    <td>{translate('Not provided')}</td>
-                    <th scope="row">{course.course}</th>
-                    <td>{course.section}</td>
-                    <td>—</td>
-                    <td>{course.dayLabel} {course.time} / {translate('Room not provided')}</td>
-                    <td>—</td>
-                  </tr>
-                )) : (
+                {form5Courses.length ? form5Courses.map((course) => {
+                  return (
+                    <tr key={course.courseCode}>
+                      <td>{translate('Not provided')}</td>
+                      <th scope="row">{course.courseCode}: {course.title}</th>
+                      <td>{course.sections.join(', ')}</td>
+                      <td>{course.units ?? translate('Not available')}</td>
+                      <td>{course.schedules.map((schedule, index) => <div key={`${course.courseCode}-${index}`}>{schedule}</div>)}</td>
+                      <td>{translate('Not available')}</td>
+                    </tr>
+                  );
+                }) : (
                   <tr>
                     <td colSpan="6">{translate('Select a block to populate your Form 5 courses.')}</td>
                   </tr>
@@ -124,7 +188,10 @@ const Form5Preview = ({ student, scheduleRows, selectedBlock, isRegistrationSave
             <Form5Field label={translate('First time to enroll in UP?')} value={translate('Not provided')} />
             <Form5Field label={translate('Target of first enrollment')} value={translate('Not provided')} />
             <Form5Field label={translate('Officially enrolled')} value={translate('Not an official registration')} />
-            <Form5Field label={translate('Total number of units')} value={translate('Not available')} />
+            <Form5Field
+              label={translate('Units represented in this preview')}
+              value={totalUnits === null ? translate('Not available') : totalUnits}
+            />
             <Form5Field label={translate('Advisor')} value={translate('Not provided')} span={2} />
             <Form5Field label={translate('Remaining semesters for tuition and OSF')} value={translate('Not calculated')} span={2} />
             <Form5Field label={translate('Academic program')} value={student.curriculum} span={2} />
@@ -135,12 +202,20 @@ const Form5Preview = ({ student, scheduleRows, selectedBlock, isRegistrationSave
           <div className="form5-certification-grid">
             <section>
               <h3>{translate('Student pledge')}</h3>
-              <p>{translate('Review the information and course selections against the official University registration record.')}</p>
-              <div className="form5-signature-line">{translate('Student signature')} · {translate('Not recorded')}</div>
+              <p className="form5-pledge-text">
+                {translate('I affirm that I have reviewed the student and course information in this preview. I will verify course offerings, schedules, units, and fees through official University channels. I understand this prototype does not submit or finalize an official registration.')}
+              </p>
+              <div className="form5-signature-line">
+                {translate('Student signature')} · {studentInformation.signature
+                  ? <img src={studentInformation.signature} alt={translate('Saved student signature')} />
+                  : translate('Not recorded')}
+              </div>
             </section>
             <section>
               <h3>{translate('Student privacy notice')}</h3>
-              <p>{translate('Review the University privacy notice before submitting personal information. This preview does not record privacy consent.')}</p>
+              <p className="form5-pledge-text">
+                {translate('I acknowledge that I have reviewed the UP Privacy Notice for Students. This preview does not send an acknowledgment to the University or record legal consent. Any consent required for official processing must be collected separately through official University channels.')}
+              </p>
               <div className="form5-signature-line">{translate('Acknowledgment')} · {translate('Not recorded')}</div>
             </section>
           </div>
@@ -148,9 +223,9 @@ const Form5Preview = ({ student, scheduleRows, selectedBlock, isRegistrationSave
 
         <aside className="form5-fee-column" aria-label={translate('Form 5 fee breakdown')}>
           <div className="form5-cashier-grid">
-            <Form5Field label={translate('Cashier register')} value="—" />
-            <Form5Field label={translate('Mode')} value="—" />
-            <Form5Field label={translate('Amount')} value="—" span={2} />
+            <Form5Field label={translate('Cashier register')} value={translate('Not recorded')} />
+            <Form5Field label={translate('Mode')} value={translate('Not recorded')} />
+            <Form5Field label={translate('Amount')} value={translate('Not recorded')} span={2} />
           </div>
           <table className="form5-table form5-fee-table">
             <thead>
@@ -164,8 +239,8 @@ const Form5Preview = ({ student, scheduleRows, selectedBlock, isRegistrationSave
               {form5FeeItems.map((label) => (
                 <tr key={label}>
                   <th scope="row">{translate(label)}</th>
-                  <td>—</td>
-                  <td>—</td>
+                  <td>{translate('Not available')}</td>
+                  <td>{translate('Not available')}</td>
                 </tr>
               ))}
             </tbody>
@@ -183,20 +258,21 @@ const Form5Preview = ({ student, scheduleRows, selectedBlock, isRegistrationSave
           </table>
           <div className="form5-approval-grid">
             <Form5Field label={translate('Scholarship / privilege')} value={translate('Not provided')} span={2} />
-            <Form5Field label={translate('ST code / ND')} value="—" span={2} />
-            <Form5Field label={translate('Certified by')} value="—" span={2} />
-            <Form5Field label={translate('Advised by')} value="—" />
-            <Form5Field label={translate('Form 5 issued by')} value="—" />
-            <Form5Field label={translate('Assessed by')} value="—" span={2} />
+            <Form5Field label={translate('ST code / ND')} value={translate('Not provided')} span={2} />
+            <Form5Field label={translate('Certified by')} value={translate('Not recorded')} span={2} />
+            <Form5Field label={translate('Advised by')} value={translate('Not provided')} />
+            <Form5Field label={translate('Form 5 issued by')} value={translate('Not provided')} />
+            <Form5Field label={translate('Assessed by')} value={translate('Not recorded')} span={2} />
           </div>
         </aside>
       </div>
       <p className="form5-disclaimer">
-        {translate('This prototype preview is not an official registration, receipt, fee assessment, or proof of payment. Current fees, codes, units, rooms, and balances require confirmation from the University Registrar or Accounting Office.')}
+        {translate('This prototype preview is not an official registration, receipt, fee assessment, or proof of payment. The pledge and privacy acknowledgment wording are drafts, not official University language. Current fees, codes, units, rooms, and balances require confirmation from the University Registrar or Accounting Office.')}
       </p>
     </article>
   </section>
-);
+  );
+};
 
 const Registration = () => {
   const confirmationDialogRef = useRef(null);
@@ -204,6 +280,8 @@ const Registration = () => {
   const form5TriggerRef = useRef(null);
   const summaryHeadingRef = useRef(null);
   const { translate } = useTranslation();
+  const [studentInformation] = useState(getSavedStudentInformation);
+  const form5Student = getForm5Student(studentInformation);
   const [selection, setSelection] = useState(() => {
     const saved = sessionStorage.getItem('kaplag-registration');
     return saved
@@ -231,12 +309,16 @@ const Registration = () => {
   );
   const scheduleRows = selectedBlock
     ? [
-      ...selectedBlock.courses.map((course) => ({ ...course, scheduleType: 'Block course' })),
+      ...selectedBlock.courses.map((course) => ({
+        ...course,
+        courseCode: course.course,
+        scheduleType: 'Block course',
+      })),
       ...(selectedPE
-        ? [{ ...selectedPE, course: getPELabel(selectedPE.course), scheduleType: 'PE selection' }]
+        ? [{ ...selectedPE, course: getPELabel(selectedPE.course), courseCode: selectedPE.course, scheduleType: 'PE selection' }]
         : []),
       ...(isFirstYear && selectedNSTP
-        ? [{ ...selectedNSTP, scheduleType: 'NSTP selection' }]
+        ? [{ ...selectedNSTP, courseCode: selectedNSTP.course, scheduleType: 'NSTP selection' }]
         : []),
     ]
     : [];
@@ -592,7 +674,8 @@ const Registration = () => {
           }}
         >
           <Form5Preview
-            student={student}
+            student={form5Student}
+            studentInformation={studentInformation}
             scheduleRows={scheduleRows}
             selectedBlock={selectedBlock}
             isRegistrationSaved={isRegistrationSaved}
