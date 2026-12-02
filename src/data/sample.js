@@ -1,9 +1,3 @@
-export const schedule = [
-  { code: 'MATH 55', name: 'Elementary Analysis I', time: '10:00–11:00', room: 'ACAD 201', day: 'Mon' },
-  { code: 'GE 3', name: 'Mathematics in the Modern World', time: '13:00–14:00', room: 'ACAD 101', day: 'Mon' },
-  { code: 'CS 151', name: 'Software Engineering I', time: '14:30–16:00', room: 'ACAD 303', day: 'Mon' },
-];
-
 export const announcements = [
   {
     category: 'Enrollment',

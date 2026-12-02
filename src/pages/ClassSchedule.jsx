@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { student } from '../data/student';
-import { blockSchedules, nstpSections, peCourseNames, peSections } from '../data/registration';
+import { getRegisteredSchedule } from '../data/registration';
 import SchoolCalendar from './SchoolCalendar';
 
 const weekdays = [
@@ -28,29 +28,8 @@ const ClassSchedule = () => {
   const [view, setView] = useState('week');
   const rawRegistration = sessionStorage.getItem('kaplag-registration');
   const registration = rawRegistration ? JSON.parse(rawRegistration) : null;
-  const selectedBlock = blockSchedules.find((block) => (
-    block.id === registration?.blockId && block.year === student.year
-  ));
-  const selectedPE = peSections.find((section) => section.id === registration?.peSectionId);
-  const selectedNSTP = nstpSections.find((section) => section.id === registration?.nstpSectionId);
-  const hasSavedSchedule = Boolean(
-    selectedBlock && selectedPE && (student.year !== 'Year 1' || selectedNSTP),
-  );
-  const classes = hasSavedSchedule
-    ? [
-      ...selectedBlock.courses.map((course) => ({ ...course, scheduleType: 'Block course' })),
-      {
-        ...selectedPE,
-        course: peCourseNames[selectedPE.course]
-          ? `${selectedPE.course} (${peCourseNames[selectedPE.course]})`
-          : selectedPE.course,
-        scheduleType: 'PE selection',
-      },
-      ...(student.year === 'Year 1'
-        ? [{ ...selectedNSTP, scheduleType: 'NSTP selection' }]
-        : []),
-    ]
-    : [];
+  const { block: selectedBlock, courses: classes } = getRegisteredSchedule(registration, student.year);
+  const hasSavedSchedule = classes.length > 0;
   const scheduledDays = weekdays.map((day) => ({
     ...day,
     classes: classes.flatMap((course) => (

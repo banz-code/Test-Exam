@@ -99,7 +99,7 @@ const Announcements = () => {
         <div>
           <p className="schedule-kicker">{translate('Announcements')}</p>
           <h1 tabIndex="-1">{translate('Announcements')}</h1>
-          <p>{translate('Official university announcements, deadlines, and updates from administrators.')}</p>
+          <p>{translate('Calendar reminders based on the proposed AY 2026–2027 calendar. Confirm current details with the University Registrar.')}</p>
         </div>
         <div className="announcement-stats" role="status" aria-live="polite">
           <span className="stat stat-urgent" title={`${urgentCount} ${translate('URGENT')}`}>

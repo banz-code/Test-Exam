@@ -4,6 +4,12 @@ import { useTranslation } from '../context/TranslationContext.jsx';
 const Privacy = () => {
   const { translate } = useTranslation();
   const [accepted, setAccepted] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
+
+  const confirmAcknowledgment = (event) => {
+    event.preventDefault();
+    setConfirmed(true);
+  };
 
   return (
     <>
@@ -520,17 +526,26 @@ const Privacy = () => {
         <p>
           {translate('Confirm that you have read this notice. Any consent that UP needs from you for specific activities is collected separately through official UP consent forms.')}
         </p>
-        <label className="read-confirmation">
-          <input
-            type="checkbox"
-            checked={accepted}
-            onChange={(event) => setAccepted(event.target.checked)}
-          />
-          {translate('I have read and understood the UP Privacy Notice for Students.')}
-        </label>
-        {accepted && (
+        <form onSubmit={confirmAcknowledgment}>
+          <label className="read-confirmation">
+            <input
+              type="checkbox"
+              checked={accepted}
+              onChange={(event) => {
+                setAccepted(event.target.checked);
+                setConfirmed(false);
+              }}
+              required
+            />
+            {translate('I have read and understood the UP Privacy Notice for Students.')}
+          </label>
+          <button type="submit" className="btn btn-primary" disabled={!accepted}>
+            {translate('Confirm acknowledgment')}
+          </button>
+        </form>
+        {confirmed && (
           <p className="success-message" role="status">
-            {translate('Thank you. Your confirmation has been recorded for this session.')}
+            {translate('Thank you. Your acknowledgment is confirmed for this page session.')}
           </p>
         )}
       </section>

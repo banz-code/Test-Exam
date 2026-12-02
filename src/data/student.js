@@ -4,7 +4,8 @@ export const student = {
   studentNumber: '2026-17196',
   program: 'BS Computer Science',
   curriculum: 'BSCS 2022',
+  programTotalUnits: 159,
   year: 'Year 1',
-  semester: '2nd Semester',
+  semester: 'Second Semester',
   academicYear: 'AY 2026–2027',
 };

@@ -348,6 +348,9 @@ const StudentInformation = () => {
           <p className="student-information-eyebrow">{translate('Student records')}</p>
           <h1>{translate('Student Information')}</h1>
           <p>{translate('View and manage your personal, contact, address, and student ID information.')}</p>
+          <p className="student-information-required-note">
+            <span className="student-information-required-marker" aria-hidden="true">*</span> {translate('Required')}
+          </p>
         </div>
         <button type="button" className="btn btn-primary" onClick={() => setShowId(true)}>
           {translate('View student ID')}
@@ -384,11 +387,24 @@ const StudentInformation = () => {
         <h2 id="account-details-title">{translate('UP account and student number')}</h2>
         <div className="student-information-grid">
           <label>
-            <span>{translate('UP Mail')}</span>
-            <input className="form-control" name="upMail" value={information.upMail} onChange={updateField} placeholder="2026-17196@up.edu.ph" />
+            <span>
+              {translate('UP Mail')} <span className="student-information-required-marker" aria-hidden="true">*</span>
+            </span>
+            <input
+              className="form-control"
+              type="email"
+              name="upMail"
+              value={information.upMail}
+              onChange={updateField}
+              placeholder="2026-17196@up.edu.ph"
+              autoComplete="email"
+              required
+            />
           </label>
           <label>
-            <span>{translate('Student number')}</span>
+            <span>
+              {translate('Student number')} <span className="student-information-required-marker" aria-hidden="true">*</span>
+            </span>
             <input className="form-control" name="studentNumber" value={information.studentNumber} onChange={updateField} placeholder="YYYY-NNNNN" required />
           </label>
           <label>
@@ -401,8 +417,18 @@ const StudentInformation = () => {
       <section className="portal-card" aria-labelledby="personal-details-title">
         <h2 id="personal-details-title">{translate('Personal information')}</h2>
         <div className="student-information-grid">
-          <label><span>{translate('Last name')}</span><input className="form-control" name="lastName" value={information.lastName} onChange={updateField} required /></label>
-          <label><span>{translate('First name')}</span><input className="form-control" name="firstName" value={information.firstName} onChange={updateField} required /></label>
+          <label>
+            <span>
+              {translate('Last name')} <span className="student-information-required-marker" aria-hidden="true">*</span>
+            </span>
+            <input className="form-control" name="lastName" value={information.lastName} onChange={updateField} required />
+          </label>
+          <label>
+            <span>
+              {translate('First name')} <span className="student-information-required-marker" aria-hidden="true">*</span>
+            </span>
+            <input className="form-control" name="firstName" value={information.firstName} onChange={updateField} required />
+          </label>
           <label><span>{translate('Middle name')}</span><input className="form-control" name="middleName" value={information.middleName} onChange={updateField} /></label>
           <label><span>{translate('Suffix')}</span><input className="form-control" name="suffix" value={information.suffix} onChange={updateField} placeholder="Sr., Jr., III" /></label>
           <label><span>{translate('Birth date')}</span><input className="form-control" type="date" name="birthDate" value={information.birthDate} onChange={updateField} /></label>

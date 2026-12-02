@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { student } from '../data/student';
-import { schedule } from '../data/sample';
+import { gradeTerms } from '../data/grades';
+import { getRegisteredSchedule } from '../data/registration';
 import { announcements, getRecentAnnouncements } from '../data/announcements.js';
 import { useTranslation } from '../context/TranslationContext.jsx';
 
@@ -9,9 +10,23 @@ const Dashboard = () => {
   const { translate } = useTranslation();
   const [selectedDay, setSelectedDay] = useState('Mon');
   const recentAnnouncements = getRecentAnnouncements(5);
-  const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
-  const selectedDaySchedule = schedule.filter((item) => item.day === selectedDay);
+  const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const dayKeys = { Mon: 'M', Tue: 'T', Wed: 'W', Thu: 'Th', Fri: 'F', Sat: 'S', Sun: 'Su' };
+  const rawRegistration = sessionStorage.getItem('kaplag-registration');
+  const registration = rawRegistration ? JSON.parse(rawRegistration) : null;
+  const { courses: registeredCourses } = getRegisteredSchedule(registration, student.year);
+  const selectedDaySchedule = registeredCourses.filter((course) => course.days.includes(dayKeys[selectedDay]));
   const nextClass = selectedDaySchedule[0];
+  const completedCourses = gradeTerms.flatMap((term) => term.courses)
+    .filter((course) => /^\d+(?:\.\d+)?$/.test(course.grade));
+  const completedUnits = completedCourses.reduce((sum, course) => sum + course.units, 0);
+  const weightedUnits = completedCourses.reduce((sum, course) => (
+    sum + Number(course.grade) * course.units
+  ), 0);
+  const cumulativeGwa = completedUnits ? (weightedUnits / completedUnits).toFixed(2) : '—';
+  const degreeProgress = student.programTotalUnits
+    ? Math.min(100, Math.round((completedUnits / student.programTotalUnits) * 100))
+    : 0;
   const handleNotificationsClick = () => {
     document.getElementById('dashboard-announcements')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     document.getElementById('announcements-title')?.focus({ preventScroll: true });
@@ -70,7 +85,7 @@ const Dashboard = () => {
       </nav>
 
       <section className="portal-card" aria-labelledby="classes-title">
-        <h2 id="classes-title">{translate("Today's classes")}</h2>
+        <h2 id="classes-title">{translate('Saved class schedule')} · {student.semester}</h2>
         <div className="day-tabs" role="group" aria-label={translate('Day of the week')}>
           {weekdays.map((day) => (
             <button
@@ -87,13 +102,18 @@ const Dashboard = () => {
           <p className="up-next">
             <strong>{translate('Up next:')}</strong>{' '}
             {nextClass
-              ? `${nextClass.code} · ${nextClass.time} · ${nextClass.room}`
-              : translate('No classes scheduled for this day.')}
+              ? `${nextClass.course} · ${nextClass.time} · ${translate('Section')} ${nextClass.section}`
+              : registeredCourses.length
+                ? translate('No classes scheduled for this day.')
+                : translate('Save your registration to see your class schedule.')}
           </p>
           {selectedDaySchedule.length > 0 && (
             <ul className="portal-list">
               {selectedDaySchedule.map((item) => (
-                <li key={item.code}><strong>{item.code}</strong> · {item.name}<br />{item.time} · {item.room}</li>
+                <li key={`${item.course}-${item.section}`}>
+                  <strong>{item.course}</strong> · {item.scheduleType}<br />
+                  {item.time} · {translate('Section')} {item.section}
+                </li>
               ))}
             </ul>
           )}
@@ -105,8 +125,8 @@ const Dashboard = () => {
         <h2 id="attention-title">{translate('Needs your attention')}</h2>
         <ul className="portal-list">
           <li><strong>Tuition and fee transparency</strong><br />Review government-funded school fees and request student documents.<br /><Link to="/fees">{translate('View fees & documents')}</Link></li>
-          <li><strong>{translate('INC grade completion deadline')}</strong><br />2026-09-30</li>
-          <li><strong>{translate('LOA application deadline')}</strong><br />2026-10-05</li>
+          <li><strong>{translate('Current term registration')}</strong><br />{translate('Review your second-semester course plan. This prototype does not submit enrollment to SAIS.')}<br /><Link to="/registration">{translate('Review registration')}</Link></li>
+          <li><strong>{translate('Previous semester grades')}</strong><br />{translate('Your first-semester grades are available in this demo profile.')}<br /><Link to="/grades">{translate('View grades')}</Link></li>
         </ul>
       </section>
 
@@ -152,9 +172,22 @@ const Dashboard = () => {
       <section className="portal-card progress-card" aria-labelledby="degree-title">
         <h2 id="degree-title">{translate('Completion of Degree')}</h2>
         <dl className="degree-list">
-          <dt>{translate('Current GWA')}</dt><dd>1.85</dd>
-          <dt>{translate('Units enrolled')}</dt><dd>18</dd>
-          <dt>{translate('Degree progress')}</dt><dd><div className="progress progress-custom"><div className="progress-bar" style={{ width: '60%' }} /></div>87 of 144 units</dd>
+          <dt>{translate('Cumulative GWA')}</dt><dd>{cumulativeGwa}</dd>
+          <dt>{translate('Completed units')}</dt><dd>{completedUnits}</dd>
+          <dt>{translate('Degree progress')}</dt>
+          <dd>
+            <div
+              className="progress progress-custom"
+              role="progressbar"
+              aria-label={translate('Degree progress')}
+              aria-valuenow={degreeProgress}
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
+              <div className="progress-bar" style={{ width: `${degreeProgress}%` }} />
+            </div>
+            <span>{completedUnits} of {student.programTotalUnits} units ({degreeProgress}%)</span>
+          </dd>
         </dl>
       </section>
     </>

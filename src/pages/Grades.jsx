@@ -58,9 +58,6 @@ const Grades = () => {
             <select value={year} onChange={(event) => setYear(event.target.value)}>
               <option>{translate('All years')}</option>
               <option>{translate('First Year')}</option>
-              <option>{translate('Second Year')}</option>
-              <option>{translate('Third Year')}</option>
-              <option>{translate('Fourth Year')}</option>
             </select>
           </label>
           <label>

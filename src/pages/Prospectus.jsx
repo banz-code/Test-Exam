@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { student } from '../data/student';
+import { gradeTerms } from '../data/grades';
 import { useTranslation } from '../context/TranslationContext.jsx';
 
 // BSCS 2022 Curriculum - Complete Prospectus Data (extracted from consolidated/prospectus.html)
@@ -13,7 +14,7 @@ const TERMS_DATA = [
       { code: 'CMSC 56', prerequisite: 'None', units: 3 },
       { code: 'CMSC 18', prerequisite: 'None', units: 3 },
       { code: 'RGE 1', prerequisite: 'None', units: 3 },
-      { code: 'P.E 1', prerequisite: 'None', units: 2 },
+      { code: 'PE 1', prerequisite: 'None', units: 2 },
       { code: 'NSTP 1-CWTS DHK', prerequisite: 'None', units: 3 },
       { code: 'CMSC 3', prerequisite: 'None', units: 3 },
     ],
@@ -125,7 +126,10 @@ const TERMS_DATA = [
   },
 ];
 
-const TOTAL_UNITS = TERMS_DATA.reduce((sum, term) => sum + term.totalUnits, 0);
+const TOTAL_UNITS = student.programTotalUnits;
+const COURSE_GRADES = gradeTerms.flatMap((term) => (
+  term.courses.map((course) => ({ ...course, year: term.year, semester: term.semester }))
+));
 
 const Prospectus = () => {
   const { translate } = useTranslation();
@@ -135,12 +139,19 @@ const Prospectus = () => {
   const filteredTerms = useMemo(() =>
     TERMS_DATA.map(term => ({
       ...term,
-      courses: term.courses.filter(course =>
-        course.code.toLowerCase().includes(search.toLowerCase()) ||
-        course.prerequisite.toLowerCase().includes(search.toLowerCase())
-      ),
+      courses: term.courses.filter((course) => {
+        const query = search.toLowerCase();
+        const matchesSearch = course.code.toLowerCase().includes(query)
+          || course.prerequisite.toLowerCase().includes(query);
+        const grade = COURSE_GRADES.find((record) => record.code === course.code);
+        const isCompleted = Boolean(grade && /^\d+(?:\.\d+)?$/.test(grade.grade));
+        const matchesStatus = status === 'all'
+          || (status === 'taken' && isCompleted)
+          || (status === 'nottaken' && !isCompleted);
+        return matchesSearch && matchesStatus;
+      }),
     })).filter(term => term.courses.length > 0),
-    [search]
+    [search, status]
   );
 
   return (
@@ -196,22 +207,25 @@ const Prospectus = () => {
                 </tr>
               </thead>
               <tbody>
-                {term.courses.map((course) => (
-                  <tr key={course.code}>
-                    <th scope="row">{course.code}</th>
-                    <td>{course.prerequisite}</td>
-                    <td>{course.units}</td>
-                    <td>—</td>
-                    <td>—</td>
-                    <td>—</td>
-                    <td>—</td>
-                  </tr>
-                ))}
+                {term.courses.map((course) => {
+                  const grade = COURSE_GRADES.find((record) => record.code === course.code);
+                  return (
+                    <tr key={course.code}>
+                      <th scope="row">{course.code}</th>
+                      <td>{course.prerequisite}</td>
+                      <td>{course.units}</td>
+                      <td>{grade?.grade || '—'}</td>
+                      <td>{grade?.removal || '—'}</td>
+                      <td>{grade?.year || '—'}</td>
+                      <td>{grade?.semester || '—'}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
               <tfoot>
                 <tr>
                   <th scope="row" colSpan="2">{translate('Total units')}</th>
-                  <td><strong>{term.totalUnits}</strong></td>
+                  <td><strong>{term.courses.reduce((sum, course) => sum + course.units, 0)}</strong></td>
                   <td colSpan="4"></td>
                 </tr>
               </tfoot>

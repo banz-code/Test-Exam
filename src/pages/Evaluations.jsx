@@ -287,24 +287,7 @@ const withoutFacilitySafetyRating = (ratings = {}) => {
   return facilityRatings;
 };
 
-// Sample teachers (in real app, would come from enrollment data)
-const SAMPLE_TEACHERS = [
-  { id: 't1', name: 'Dr. Maria Santos', subject: 'CS 130 - Data Structures & Algorithms', department: 'Computer Science' },
-  { id: 't2', name: 'Prof. Juan Dela Cruz', subject: 'MATH 55 - Calculus I', department: 'Mathematics' },
-  { id: 't3', name: 'Dr. Ana Reyes', subject: 'PHYS 10 - General Physics', department: 'Physics' },
-  { id: 't4', name: 'Prof. Carlos Mendoza', subject: 'ENG 10 - Technical Writing', department: 'Humanities' },
-  { id: 't5', name: 'Dr. Patricia Lim', subject: 'CS 132 - Operating Systems', department: 'Computer Science' },
-  { id: 't6', name: 'Prof. Roberto Garcia', subject: 'MATH 56 - Calculus II', department: 'Mathematics' },
-  { id: 't7', name: 'Dr. Susan Tan', subject: 'PHYS 11 - General Physics II', department: 'Physics' },
-  { id: 't8', name: 'Prof. Eduardo Ramos', subject: 'CHEM 16 - General Chemistry I', department: 'Chemistry' },
-  { id: 't9', name: 'Dr. Grace Villanueva', subject: 'BIO 10 - General Biology', department: 'Biology' },
-  { id: 't10', name: 'Prof. Miguel Torres', subject: 'STAT 101 - Elementary Statistics', department: 'Mathematics' },
-  { id: 't11', name: 'Dr. Lourdes Cruz', subject: 'CS 140 - Database Systems', department: 'Computer Science' },
-  { id: 't12', name: 'Prof. Antonio Reyes', subject: 'HIST 1 - Philippine History', department: 'Social Sciences' },
-  { id: 't13', name: 'Dr. Elena Gomez', subject: 'PSY 10 - General Psychology', department: 'Social Sciences' },
-  { id: 't14', name: 'Prof. Fernando Lopez', subject: 'CS 150 - Software Engineering', department: 'Computer Science' },
-  { id: 't15', name: 'Dr. Cecilia Cruz', subject: 'ENG 11 - Speech & Oral Communication', department: 'Humanities' },
-];
+const SAMPLE_TEACHERS = [];
 
 // Sample services
 const SAMPLE_SERVICES = [
@@ -680,7 +663,7 @@ const Evaluations = () => {
         <div className="evaluation-stats" role="status" aria-live="polite">
           <span className="stat stat-teacher">
             <span className="stat-icon">👨‍🏫</span>
-            <span className="stat-count">{completedTeachers}/{SAMPLE_TEACHERS.length}</span>
+            <span className="stat-count">{SAMPLE_TEACHERS.length ? `${completedTeachers}/${SAMPLE_TEACHERS.length}` : '—'}</span>
             <span className="stat-label">{translate('Teachers Evaluated')}</span>
           </span>
           <span className="stat stat-service">
@@ -759,10 +742,12 @@ const Evaluations = () => {
       {activeTab === 'teacher' && (
         <section className="portal-card card-full teacher-evaluation-list" aria-labelledby="teacher-eval-title">
           <h2 id="teacher-eval-title">{translate('Teacher & Subject Evaluation')}</h2>
-          <p className="evaluation-intro">{translate('Answer 10 Likert-scale statements about each instructor. Click a teacher to complete the questionnaire.')}</p>
+          <p className="evaluation-intro">{translate('Instructor assignments are not connected in this demo, so teacher evaluations are unavailable.')}</p>
 
           <div className="evaluation-grid">
-            {SAMPLE_TEACHERS.map((teacher) => {
+            {SAMPLE_TEACHERS.length === 0 ? (
+              <p>{translate('No instructor roster is available for your first-year courses.')}</p>
+            ) : SAMPLE_TEACHERS.map((teacher) => {
               const rating = teacherRatings[teacher.id];
               const avg = rating ? getAverageRating(rating, teacherCriteriaKeys) : 0;
               const isComplete = rating && teacherCriteriaKeys.every(k => rating[k] != null);

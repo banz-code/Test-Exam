@@ -201,7 +201,7 @@ const Fees = () => {
           Eligible students may receive tuition and other-school-fee subsidies under RA 10931, subject to the law’s requirements.
         </p>
         <p className="fees-data-note">
-          The uploaded example is an individual First Semester AY 2026–2027 assessment, while this portal view is for {student.semester} {student.academicYear}. Its amounts are not reused as current rates. Current fee codes, charges, subsidies, and payable balances require an official term-specific schedule or student account.
+          The uploaded example is an individual assessment, not an official rate schedule. Current fee codes, charges, subsidies, and payable balances require an official term-specific schedule or student account.
         </p>
       </section>
 

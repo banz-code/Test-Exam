@@ -129,3 +129,43 @@ export const nstpSections = [
     time: '1:00–4:00 PM',
   },
 ];
+
+export const getRegisteredSchedule = (registration, year) => {
+  const selectedBlock = blockSchedules.find((block) => (
+    block.id === registration?.blockId && block.year === year
+  ));
+  const selectedPE = peSections.find((section) => section.id === registration?.peSectionId);
+  const selectedNSTP = nstpSections.find((section) => section.id === registration?.nstpSectionId);
+  const peConflictsWithBlock = selectedBlock && selectedPE && selectedBlock.courses.some((course) => (
+    course.days.some((day) => selectedPE.days.includes(day))
+    && selectedPE.start < course.end
+    && course.start < selectedPE.end
+  ));
+
+  if (
+    !selectedBlock
+    || !selectedPE
+    || selectedPE.enrolled >= selectedPE.capacity
+    || peConflictsWithBlock
+    || (year === 'Year 1' && !selectedNSTP)
+  ) {
+    return { block: null, courses: [] };
+  }
+
+  return {
+    block: selectedBlock,
+    courses: [
+      ...selectedBlock.courses.map((course) => ({ ...course, scheduleType: 'Block course' })),
+      {
+        ...selectedPE,
+        course: peCourseNames[selectedPE.course]
+          ? `${selectedPE.course} (${peCourseNames[selectedPE.course]})`
+          : selectedPE.course,
+        scheduleType: 'PE selection',
+      },
+      ...(year === 'Year 1'
+        ? [{ ...selectedNSTP, scheduleType: 'NSTP selection' }]
+        : []),
+    ],
+  };
+};
