@@ -38,7 +38,7 @@ The browser does load third-party resources in some views, including the Google 
 |---|---|
 | `src/main.jsx` | Creates the React root, loads styles, wraps the app in the translation provider and error boundary. |
 | `src/App.jsx` | Declares routes, demo session state, route protection, and the standalone error-page route. |
-| `src/components/` | Shared header, sidebar, tab bar, layout, footer, error page, and React error boundary. |
+| `src/components/` | Shared header, sidebar, tab bar, layout, footer, loading screen, error page, and React error boundary. |
 | `src/pages/` | Portal screens such as Dashboard, Registration, Grades, Fees, Evaluations, Student Information, School Facilities, and Student Housing. |
 | `src/data/` | Local sample records for students, schedules, grades, announcements, facilities, fees, and the academic calendar. |
 | `src/context/TranslationContext.jsx` | English/Taglish dictionary, language preference, and translation context. |
@@ -58,6 +58,16 @@ The browser does load third-party resources in some views, including the Google 
 - Unknown paths show the standalone 404-style page.
 
 These are prototype behaviors, not secure authentication. Anyone with browser developer tools can inspect or change client-side code and storage. Do not use this implementation to protect personal, academic, or official University data.
+
+## Loading and page transitions
+
+After a successful demo or Google sign-in, `src/pages/Login.jsx` displays the UP-themed loading screen for 5 seconds before navigating to the requested portal page (the dashboard by default). Navigation between portal routes displays the same animated treatment for 1.5 seconds, managed by `src/components/Layout.jsx`, then staggers a short fade-and-rise entrance on page sections. Links, controls, and inputs use smooth interaction feedback. These are presentation effects in the static prototype; they do not represent a backend request or real data loading. Nonessential motion respects the browser's reduced-motion preference.
+
+Logging out opens a confirmation dialog. After confirmation, the portal shows a 1.2-second animated exit, then clears the demo session and redirects to sign-in.
+
+## Responsive navigation and layout
+
+At widths below 768px, the sidebar becomes a drawer and the portal uses a fixed bottom navigation bar with safe-area spacing. The Help action moves into the drawer on phones so it does not cover page content; tablet and desktop layouts keep the floating Help control. At extra-narrow widths, the header and visible tab labels compact while retaining accessible names. Wide schedule and data views scroll within their own regions instead of expanding the page horizontally.
 
 ## Browser storage
 

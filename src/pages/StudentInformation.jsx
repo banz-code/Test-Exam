@@ -633,7 +633,7 @@ const StudentInformation = () => {
 
       <section className="portal-card card-full" aria-labelledby="signature-details-title">
         <h2 id="signature-details-title">{translate('Signature')}</h2>
-        <p>{translate('Printed on your Virtual ID card and on every form you sign in ARAL. Draw it here or upload a clear picture of your signature.')}</p>
+        <p>{translate('Used on the student ID preview and sample forms in this KAPLAG prototype. Draw it here or upload a clear picture of your signature.')}</p>
         <div className="signature-status">
           {information.signature
             ? <img src={information.signature} alt={translate('Student signature preview')} />
@@ -641,7 +641,7 @@ const StudentInformation = () => {
         </div>
         <label className="signature-consent">
           <input type="radio" name="electronicSignature" checked={information.electronicSignature} onChange={() => setInformation((current) => ({ ...current, electronicSignature: true }))} />
-          <span>{translate('This is my official electronic signature for ARAL. Using another person’s signature is a violation of the UP Policy on Electronic Documents and Signatures.')}</span>
+          <span>{translate('I confirm this signature is mine and consent to display it on my KAPLAG prototype ID and sample forms. Using another person’s signature is not permitted.')}</span>
         </label>
         <div className="signature-actions">
           <button type="button" className="btn btn-outline-secondary" onClick={() => setShowSignaturePad(true)}>

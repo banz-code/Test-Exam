@@ -6,10 +6,10 @@ const TabBar = ({ onMore }) => {
 
   return (
     <nav className="tab-bar" aria-label={translate('Quick navigation')}>
-      <NavLink to="/dashboard">{translate('Dashboard')}</NavLink>
-      <NavLink to="/class-schedule">{translate('Class Schedule')}</NavLink>
+      <NavLink to="/dashboard" aria-label={translate('Dashboard')}>{translate('Home')}</NavLink>
+      <NavLink to="/class-schedule" aria-label={translate('Class Schedule')}>{translate('Schedule')}</NavLink>
       <NavLink to="/grades">{translate('Grades')}</NavLink>
-      <NavLink to="/fees">{translate('Fees & Documents')}</NavLink>
+      <NavLink to="/fees" aria-label={translate('Fees & Documents')}>{translate('Fees')}</NavLink>
       <button type="button" onClick={onMore}>{translate('More')}</button>
     </nav>
   );

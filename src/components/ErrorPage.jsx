@@ -122,6 +122,14 @@ export function ErrorPage({
           </p>
           <h1 id="kaplag-error-title">{title}</h1>
           <p>{description}</p>
+          <aside className="kaplag-error-definition" aria-labelledby="kaplag-error-definition-title">
+            <span className="kaplag-error-definition-baybayin" lang="tl" aria-hidden="true">ᜃᜉ᜔ᜎᜄ</span>
+            <div>
+              <p className="kaplag-error-definition-label">KAPLAG · Cebuano</p>
+              <h2 id="kaplag-error-definition-title">To discover; to come across.</h2>
+              <p>The name reflects a student portal for finding your way through UP Mindanao.</p>
+            </div>
+          </aside>
           {window.location.pathname !== '/' && (
             <p className="kaplag-error-path">
               <span>Requested path</span>

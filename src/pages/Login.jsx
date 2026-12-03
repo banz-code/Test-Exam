@@ -2,6 +2,9 @@ import React, { useState, useEffect, useCallback, Fragment } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Card, Form, Button, Alert } from 'react-bootstrap';
 import { useTranslation } from '../context/TranslationContext.jsx';
+import LoadingScreen from '../components/LoadingScreen.jsx';
+
+const LOGIN_LOADING_DURATION_MS = 5000;
 
 // Demo account credentials from original Login.html
 const DEMO_ACCOUNT = {
@@ -50,9 +53,7 @@ const Login = ({ onLogin }) => {
     // Demo authentication
     if (studentNumber === DEMO_ACCOUNT.studentNumber && password === DEMO_ACCOUNT.password) {
       setIsLoading(true);
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 500));
-      setIsLoading(false);
+      await new Promise(resolve => window.setTimeout(resolve, LOGIN_LOADING_DURATION_MS));
       onLogin?.({ studentNumber, name: 'Vanz Kean', program: 'BS Computer Science' });
       navigate(redirectTo, { replace: true });
     } else {
@@ -73,7 +74,6 @@ const Login = ({ onLogin }) => {
       return;
     }
 
-    setIsLoading(true);
     setError('');
 
     try {
@@ -87,15 +87,14 @@ const Login = ({ onLogin }) => {
       const isUpMail = UP_MAIL_DOMAINS.some(domain => email.endsWith(domain));
       if (!isUpMail) {
         setError('Only UP Mail accounts (@up.edu.ph, @upmindanao.edu.ph) are allowed.');
-        setIsLoading(false);
         return;
       }
 
       // Extract student number from email (e.g., 2026-17196@up.edu.ph)
       const studentNumber = email.split('@')[0];
 
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 500));
+      setIsLoading(true);
+      await new Promise(resolve => window.setTimeout(resolve, LOGIN_LOADING_DURATION_MS));
 
       onLogin?.({
         studentNumber,
@@ -381,6 +380,7 @@ const Login = ({ onLogin }) => {
 
         </div>
       </div>
+      {isLoading && <LoadingScreen duration={LOGIN_LOADING_DURATION_MS} />}
     </Fragment>
   );
 };

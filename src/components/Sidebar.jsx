@@ -20,7 +20,7 @@ const moreLinks = [
   ['Error Page', '/error-page'],
 ];
 
-const Sidebar = ({ open, onClose, onLogout }) => {
+const Sidebar = ({ open, onClose, onLogout, onHelp }) => {
   const { translate } = useTranslation();
 
   return (
@@ -37,6 +37,12 @@ const Sidebar = ({ open, onClose, onLogout }) => {
               <NavLink key={to} to={to} onClick={onClose} className={({ isActive }) => isActive ? 'active' : ''}>{translate(label)}</NavLink>
             ))}
           </details>
+          <button type="button" className="mobile-help-link" onClick={() => {
+            onClose();
+            onHelp();
+          }}>
+            {translate('Help & Support')}
+          </button>
         </nav>
         <button type="button" className="logout-link" onClick={onLogout}>{translate('Logout')}</button>
       </aside>

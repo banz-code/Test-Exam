@@ -36,6 +36,8 @@ npm run lint      # Run Oxlint
 - Explore the dashboard, registration preview, schedule/calendar, grades, fees and document-request preview, prospectus, announcements, student information, evaluations, facilities, housing, and privacy pages.
 - Use the **More** section in the navigation for additional pages, including **Error Page**, which opens a standalone error-page preview.
 - The language button switches between English and Taglish.
+- Successful sign-in shows a branded loading screen for 5 seconds; moving between portal pages shows a 1.5-second transition followed by a brief staggered page entrance. Controls and links use smooth interaction feedback.
+- Logging out asks for confirmation, then shows a short animated transition back to sign-in.
 - Registration choices, profile information, document requests, and evaluation responses are browser-session data. They are not submitted to University systems.
 - Grades, announcements, calendars, facility listings, fees, and student records are local sample content and may not reflect current official information.
 

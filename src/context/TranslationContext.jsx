@@ -8,6 +8,7 @@ export const translations = {
   'UP Mindanao · Student Portal': 'UP Mindanao · Saliktroniko para sa Mag-aaral',
 
   // Navigation
+  'Home': 'Home',
   'Dashboard': 'Dashboard',
   'Class Schedule': 'Schedule ng klase',
   'School Calendar': 'Kalendaryo ng paaralan',
@@ -19,6 +20,8 @@ export const translations = {
   'UP Mail': 'UP Mail',
   'Student Information': 'Impormasyon ng estudyante',
   'Error Page': 'Pahina ng error',
+  'Help & Support': 'Tulong at Suporta',
+  'Close help': 'Isara ang tulong',
   'Evaluations': 'Evaluations',
   'School Facilities': 'Mga Pasilidad ng Paaralan',
   'Shared Facilities': 'Mga Pasilidad na Pinagsasaluhan',
@@ -50,6 +53,16 @@ export const translations = {
 
   // Common UI
   'Loading...': 'Naglo-load...',
+  'Confirm sign out': 'Kumpirmahin ang pag-log out',
+  'Are you sure you want to log out of KAPLAG?': 'Sigurado ka bang gusto mong mag-log out sa KAPLAG?',
+  'Stay signed in': 'Manatiling naka-login',
+  'Signing out of KAPLAG': 'Nagla-log out sa KAPLAG',
+  'Returning you to the sign-in page': 'Ibinabalik ka sa pahina ng pag-sign in',
+  'Welcome to KAPLAG': 'Maligayang pagdating sa KAPLAG',
+  'Preparing your UP Mindanao student portal': 'Inihahanda ang student portal ng UP Mindanao',
+  'Opening your selected page': 'Binubuksan ang napiling pahina',
+  'Preparing this part of your student portal': 'Inihahanda ang bahaging ito ng student portal',
+  'Please wait a moment': 'Sandali lamang',
   'Error': 'Error',
   'Save': 'Save',
   'Cancel': 'Kanselahin',
@@ -224,6 +237,8 @@ export const translations = {
   'Student pledge': 'Pangako ng estudyante',
   'Review the information and course selections against the official University registration record.': 'Suriin ang impormasyon at mga piniling kurso gamit ang opisyal na tala ng rehistro ng Unibersidad.',
   'Student signature': 'Lagda ng estudyante',
+  'Used on the student ID preview and sample forms in this KAPLAG prototype. Draw it here or upload a clear picture of your signature.': 'Gagamitin ito sa preview ng student ID at mga sample form sa KAPLAG prototype na ito. Iguhit ito rito o mag-upload ng malinaw na larawan ng iyong pirma.',
+  'I confirm this signature is mine and consent to display it on my KAPLAG prototype ID and sample forms. Using another person’s signature is not permitted.': 'Kinukumpirma kong akin ang pirma at pumapayag akong ipakita ito sa KAPLAG prototype ID at mga sample form ko. Hindi pinapayagang gumamit ng pirma ng ibang tao.',
   'Not recorded': 'Hindi naitala',
   'Student privacy notice': 'Paunawa sa privacy ng estudyante',
   'Review the University privacy notice before submitting personal information. This preview does not record privacy consent.': 'Basahin ang paunawa sa privacy ng Unibersidad bago magsumite ng personal na impormasyon. Hindi nagtatala ng pahintulot sa privacy ang preview na ito.',
