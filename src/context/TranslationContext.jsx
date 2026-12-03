@@ -18,6 +18,7 @@ export const translations = {
   'Announcements': 'Anunsiyo',
   'UP Mail': 'UP Mail',
   'Student Information': 'Impormasyon ng estudyante',
+  'Error Page': 'Pahina ng error',
   'Evaluations': 'Evaluations',
   'School Facilities': 'Mga Pasilidad ng Paaralan',
   'Shared Facilities': 'Mga Pasilidad na Pinagsasaluhan',

@@ -17,6 +17,7 @@ const moreLinks = [
   ['School Facilities', '/school-facility'],
   ['Student Housing', '/student-housing'],
   ['UP Privacy Notice', '/privacy'],
+  ['Error Page', '/error-page'],
 ];
 
 const Sidebar = ({ open, onClose, onLogout }) => {

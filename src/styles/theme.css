@@ -161,6 +161,7 @@ a:hover {
 
 .menu-toggle span {
   display: block;
+  width: 20px;
   height: 2px;
   background: var(--on-maroon);
   border-radius: 2px;
@@ -1562,6 +1563,467 @@ button.loading::after,
 }
 .portal-card h1, .portal-card h2 { color: var(--maroon); }
 .portal-card h1:focus, .portal-card h2:focus { outline: none; }
+
+/* =============================================================================
+   Dynamic KAPLAG Error Pages
+   ============================================================================= */
+
+.kaplag-error-page {
+  --error-pointer-x: 0px;
+  --error-pointer-y: 0px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  padding: clamp(16px, 4vw, 48px);
+  background:
+    radial-gradient(circle at 12% 18%, rgba(243, 170, 44, 0.22), transparent 24rem),
+    radial-gradient(circle at 88% 82%, rgba(1, 68, 33, 0.18), transparent 28rem),
+    linear-gradient(145deg, #f7f3ef 0%, #fff 48%, #eee8e3 100%);
+  color: var(--text);
+}
+
+.kaplag-error-page::before,
+.kaplag-error-page::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  border-radius: 50%;
+  filter: blur(2px);
+  pointer-events: none;
+}
+
+.kaplag-error-page::before {
+  width: min(42vw, 520px);
+  aspect-ratio: 1;
+  left: -14vw;
+  bottom: -20vw;
+  border: clamp(20px, 4vw, 54px) solid rgba(123, 17, 19, 0.07);
+}
+
+.kaplag-error-page::after {
+  width: min(34vw, 430px);
+  aspect-ratio: 1;
+  right: -12vw;
+  top: -18vw;
+  border: clamp(18px, 3vw, 44px) solid rgba(243, 170, 44, 0.12);
+}
+
+.kaplag-error-pattern {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  opacity: 0.46;
+  pointer-events: none;
+}
+
+.kaplag-error-baybayin {
+  position: absolute;
+  color: rgba(123, 17, 19, 0.12);
+  font-family: "Noto Sans Tagalog", "Segoe UI Symbol", serif;
+  font-size: clamp(4rem, 9vw, 9rem);
+  line-height: 1;
+  user-select: none;
+  animation: kaplag-error-drift 12s ease-in-out infinite alternate;
+  transform: translate(
+    calc(var(--error-pointer-x) * 0.35),
+    calc(var(--error-pointer-y) * 0.35)
+  );
+}
+
+.kaplag-error-baybayin-1 { top: 7%; left: 4%; transform: rotate(-8deg); }
+.kaplag-error-baybayin-2 { right: 4%; bottom: 6%; transform: rotate(7deg); }
+.kaplag-error-baybayin-3 { left: 9%; bottom: 12%; font-size: clamp(3rem, 6vw, 6rem); animation-delay: -4s; }
+.kaplag-error-baybayin-4 { right: 10%; top: 9%; font-size: clamp(3.5rem, 7vw, 7rem); animation-delay: -7s; }
+
+@keyframes kaplag-error-drift {
+  from { translate: 0 -6px; }
+  to { translate: 8px 10px; }
+}
+
+.kaplag-error-card {
+  width: min(980px, 100%);
+  min-height: min(650px, calc(100vh - 32px));
+  min-height: min(650px, calc(100dvh - 32px));
+  display: grid;
+  grid-template-columns: minmax(260px, 0.9fr) minmax(320px, 1.1fr);
+  grid-template-rows: auto 1fr auto;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(123, 17, 19, 0.14);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 24px 70px rgba(74, 32, 25, 0.18);
+  backdrop-filter: blur(12px);
+}
+
+.kaplag-error-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 8px;
+  background: linear-gradient(180deg, var(--maroon) 0 70%, var(--gold) 70%);
+}
+
+.kaplag-error-brand {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 82px;
+  padding: 18px 32px;
+  border-bottom: 1px solid rgba(123, 17, 19, 0.1);
+}
+
+.kaplag-error-navigation {
+  position: relative;
+  z-index: 20;
+  margin-left: auto;
+}
+
+.kaplag-error-menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 92px;
+  min-height: 44px;
+  padding: 8px 13px;
+  border: 2px solid var(--maroon);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--maroon);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(90, 12, 14, 0.12);
+  transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.kaplag-error-menu-toggle:hover,
+.kaplag-error-menu-toggle[aria-expanded="true"] {
+  transform: translateY(-1px);
+  background: var(--maroon);
+  color: #fff;
+}
+
+.kaplag-error-menu-toggle > span:first-child {
+  display: grid;
+  gap: 4px;
+  width: 18px;
+}
+
+.kaplag-error-menu-toggle i {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.kaplag-error-navigation-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 30;
+  display: grid;
+  width: min(280px, calc(100vw - 48px));
+  max-height: min(70vh, 420px);
+  padding: 8px;
+  overflow-y: auto;
+  border: 1px solid rgba(123, 17, 19, 0.16);
+  border-top: 4px solid var(--gold);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 16px 36px rgba(43, 20, 17, 0.2);
+}
+
+.kaplag-error-navigation-menu a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 9px 10px;
+  border-radius: 7px;
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.kaplag-error-navigation-menu a:hover {
+  background: var(--maroon-light);
+  color: var(--maroon);
+}
+
+.kaplag-error-navigation-menu a span {
+  color: var(--green);
+  font-family: "Noto Sans Tagalog", "Segoe UI Symbol", serif;
+  font-size: 1.15rem;
+}
+
+.kaplag-error-brand img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(123, 17, 19, 0.12);
+}
+
+.kaplag-error-brand div {
+  display: grid;
+  line-height: 1.15;
+}
+
+.kaplag-error-brand strong {
+  color: var(--maroon);
+  font-size: 1.15rem;
+  letter-spacing: 0.18em;
+}
+
+.kaplag-error-brand span {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.kaplag-error-visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 420px;
+  overflow: hidden;
+  background:
+    linear-gradient(rgba(123, 17, 19, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(123, 17, 19, 0.04) 1px, transparent 1px),
+    radial-gradient(circle, rgba(243, 170, 44, 0.22), transparent 54%);
+  background-size: 28px 28px, 28px 28px, auto;
+}
+
+.kaplag-error-visual::after {
+  content: "ᜋᜒᜈ᜔ᜇᜈᜂ";
+  position: absolute;
+  right: -18px;
+  bottom: 18px;
+  color: rgba(123, 17, 19, 0.08);
+  font-family: "Noto Sans Tagalog", "Segoe UI Symbol", serif;
+  font-size: clamp(3.5rem, 7vw, 6.5rem);
+  transform: rotate(-90deg) translateX(34%);
+  transform-origin: bottom right;
+}
+
+.kaplag-error-seal {
+  position: relative;
+  z-index: 3;
+  width: clamp(190px, 22vw, 260px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 4px solid var(--maroon);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #fff 0 44%, transparent 45%),
+    linear-gradient(135deg, var(--maroon-light), #fff);
+  box-shadow:
+    0 0 0 10px rgba(123, 17, 19, 0.06),
+    0 18px 38px rgba(123, 17, 19, 0.18);
+  transform: translate(
+    calc(var(--error-pointer-x) * -0.28),
+    calc(var(--error-pointer-y) * -0.28)
+  );
+  transition: transform 180ms ease-out;
+  animation: kaplag-error-seal-in 700ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+@keyframes kaplag-error-seal-in {
+  from { opacity: 0; transform: scale(0.72) rotate(-8deg); }
+  to { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+.kaplag-error-seal-baybayin {
+  position: absolute;
+  top: 20px;
+  color: var(--gold);
+  font-family: "Noto Sans Tagalog", "Segoe UI Symbol", serif;
+  font-size: 2.2rem;
+  text-shadow: 0 2px 0 var(--maroon);
+}
+
+.kaplag-error-code {
+  color: var(--maroon);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(4.8rem, 8vw, 7.2rem);
+  font-weight: 800;
+  letter-spacing: -0.08em;
+  line-height: 1;
+  text-shadow: 4px 4px 0 var(--maroon-light);
+}
+
+.kaplag-error-orbit {
+  position: absolute;
+  z-index: 2;
+  width: clamp(230px, 26vw, 320px);
+  aspect-ratio: 1;
+  border: 1px dashed rgba(123, 17, 19, 0.28);
+  border-radius: 50%;
+  animation: kaplag-error-orbit 18s linear infinite;
+}
+
+.kaplag-error-orbit::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 4px 12px rgba(123, 17, 19, 0.25);
+}
+
+.kaplag-error-orbit-two {
+  width: clamp(280px, 31vw, 390px);
+  border-color: rgba(1, 68, 33, 0.18);
+  animation-duration: 24s;
+  animation-direction: reverse;
+}
+
+@keyframes kaplag-error-orbit {
+  to { transform: rotate(360deg); }
+}
+
+.kaplag-error-copy {
+  align-self: center;
+  padding: clamp(28px, 5vw, 64px);
+}
+
+.kaplag-error-kicker {
+  margin: 0 0 10px;
+  color: var(--green);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.kaplag-error-copy h1 {
+  max-width: 540px;
+  margin: 0 0 16px;
+  color: var(--maroon);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.2rem, 5vw, 4.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+}
+
+.kaplag-error-copy > p:not(.kaplag-error-kicker):not(.kaplag-error-path) {
+  max-width: 540px;
+  margin: 0;
+  color: #555;
+  font-size: clamp(0.95rem, 1.5vw, 1.08rem);
+}
+
+.kaplag-error-path {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 12px;
+  align-items: center;
+  max-width: 540px;
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.kaplag-error-path code {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--maroon);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kaplag-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.kaplag-error-button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid rgba(123, 17, 19, 0.22);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--maroon);
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.kaplag-error-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(123, 17, 19, 0.12);
+}
+
+.kaplag-error-button-primary {
+  border-color: var(--maroon);
+  background: var(--maroon);
+  color: #fff;
+}
+
+.kaplag-error-button-primary:hover {
+  background: var(--maroon-dark);
+}
+
+.kaplag-error-footer {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  min-height: 68px;
+  padding: 12px 32px;
+  border-top: 1px solid rgba(123, 17, 19, 0.1);
+  text-align: right;
+}
+
+.kaplag-error-footer > span {
+  color: var(--maroon);
+  font-family: "Noto Sans Tagalog", "Segoe UI Symbol", serif;
+  font-size: 2.2rem;
+}
+
+.kaplag-error-footer p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.kaplag-error-footer strong {
+  color: var(--green);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kaplag-error-baybayin,
+  .kaplag-error-seal,
+  .kaplag-error-orbit {
+    animation: none;
+  }
+}
 .card-full, .greeting-card, .announcements-card, .progress-card { grid-column: 1 / -1; }
 .student-information-layout {
   display: grid;
@@ -4385,6 +4847,66 @@ dialog.registration-confirmation::backdrop { background: rgba(26, 22, 23, .62); 
 }
 
 @media (max-width: 767px) {
+  .kaplag-error-page { padding: 12px; }
+  .kaplag-error-card {
+    min-height: calc(100dvh - 24px);
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 1fr auto;
+    border-radius: 16px;
+  }
+  .kaplag-error-brand {
+    min-height: 68px;
+    padding: 12px 18px;
+  }
+  .kaplag-error-brand img { width: 42px; height: 42px; }
+  .kaplag-error-menu-toggle {
+    min-width: 44px;
+    padding: 8px 10px;
+  }
+  .kaplag-error-menu-toggle > span:last-child { display: none; }
+  .kaplag-error-visual {
+    min-height: 230px;
+  }
+  .kaplag-error-seal {
+    width: 150px;
+  }
+  .kaplag-error-seal-baybayin {
+    top: 12px;
+    font-size: 1.45rem;
+  }
+  .kaplag-error-code {
+    font-size: 4.2rem;
+  }
+  .kaplag-error-orbit {
+    width: 180px;
+  }
+  .kaplag-error-orbit-two {
+    width: 220px;
+  }
+  .kaplag-error-copy {
+    align-self: start;
+    padding: 24px 22px;
+  }
+  .kaplag-error-copy h1 {
+    font-size: clamp(2.1rem, 12vw, 3.2rem);
+  }
+  .kaplag-error-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    margin-top: 20px;
+  }
+  .kaplag-error-button {
+    width: 100%;
+  }
+  .kaplag-error-footer {
+    min-height: 58px;
+    padding: 10px 18px;
+  }
+  .kaplag-error-footer > span {
+    display: none;
+  }
+  .kaplag-error-baybayin-1 { top: 12%; left: -8%; }
+  .kaplag-error-baybayin-2 { right: -12%; bottom: 4%; }
   .portal-shell { display: block; padding-bottom: 68px; }
   .portal-header { padding: 8px 12px; }
   .baybayin-watermark { right: 68px; }

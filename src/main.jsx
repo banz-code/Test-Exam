@@ -4,11 +4,14 @@ import 'bootstrap/dist/css/bootstrap.min.css'
 import './styles/theme.css'
 import App from './App.jsx'
 import { TranslationProvider } from './context/TranslationContext.jsx'
+import ErrorBoundary from './components/ErrorBoundary.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <TranslationProvider>
-      <App />
-    </TranslationProvider>
+    <ErrorBoundary>
+      <TranslationProvider>
+        <App />
+      </TranslationProvider>
+    </ErrorBoundary>
   </StrictMode>,
 )

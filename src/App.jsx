@@ -13,6 +13,7 @@ import Fees from './pages/Fees';
 import Announcements from './pages/Announcements';
 import StudentInformation from './pages/StudentInformation';
 import Evaluations from './pages/Evaluations';
+import ErrorPage from './components/ErrorPage.jsx';
 
 const SchoolFacilities = lazy(() => import('./pages/SchoolFacilities'));
 
@@ -78,8 +79,31 @@ function App() {
           <Route path="privacy" element={<Privacy />} />
         </Route>
 
-        {/* Catch-all redirect to login */}
-        <Route path="*" element={<Navigate to="/login" replace />} />
+        <Route
+          path="/error-page"
+          element={
+            <ProtectedRoute user={user}>
+              <ErrorPage
+                code="404"
+                title="This page is out of the map"
+                description="This is the KAPLAG error page preview. Use the menu or actions to return to the portal."
+                authenticated
+              />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Public catch-all */}
+        <Route
+          path="*"
+          element={
+            <ErrorPage
+              code="404"
+              title="This page is out of the map"
+              description="The page may have moved, or the link you followed may be incorrect."
+            />
+          }
+        />
       </Routes>
     </Router>
   );
